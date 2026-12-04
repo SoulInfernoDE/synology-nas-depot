@@ -60,10 +60,13 @@ link=$(echo "$list" | sed -E 's/.*"link":"([^"]*)".*/\1/')
 curl -s -m 5 "$link" | cmp - "$work/packages/try.spk" || fail "delivers another file"
 stop
 
-# With the example configuration of the compose file.
+# With the example configuration of the compose file. Through a proxy links use its
+# public_url; a device that asks directly gets links to the address it asked.
 start -p 127.0.0.1:18085:8080 -v "$work/nasdepot.toml:/etc/nasdepot/nasdepot.toml:ro" "$image"
-curl -s -m 5 "http://127.0.0.1:18085/?arch=kvmx64&build=90080&major=7&minor=4" \
-    | grep -q "https://packages.example.com/dl/" || fail "ignores its configuration"
+asked() { curl -s -m 5 "$@" "http://127.0.0.1:18085/?arch=kvmx64&build=90080&major=7&minor=4"; }
+asked -H "X-Forwarded-For: 192.0.2.1" | grep -q "https://packages.example.com/dl/" \
+    || fail "ignores its configuration"
+asked | grep -q "http://127.0.0.1:18085/dl/" || fail "sends a device that asked directly elsewhere"
 stop
 # With a data folder: adding, withdrawing, and a restart without reading again.
 mkdir -m 700 "$work/data"
