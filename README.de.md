@@ -6,7 +6,9 @@
 
 <p align="center"><em>Eine Paketquelle und ein Register für .spk-Dateien. Früher smartspk.</em></p>
 
-[English](README.md)
+<p align="center">
+  <a href="README.md">English</a>
+</p>
 
 Ein selbst betriebenes Paketregister für das Synology-Paket-Zentrum: Es prüft
 SPK-Pakete, zeigt, was ein Gerät angeboten bekäme, bietet einen Ordner mit

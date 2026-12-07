@@ -6,7 +6,9 @@
 
 <p align="center"><em>A package source and registry for .spk files. Formerly smartspk.</em></p>
 
-[Deutsch](README.de.md)
+<p align="center">
+  <a href="README.de.md">Deutsch</a>
+</p>
 
 A self-hosted package registry for Synology Package Center: it checks SPK
 packages, shows what a device would be offered, serves a folder of packages as
