@@ -85,10 +85,12 @@ to every other.
   socket activation without any network, and MCP over its socket, with admitted
   and refused users. This uncovered a real mistake: with `PrivateUsers=yes` the
   kernel reports all strangers as one user, and one of them was let in.
-- **The static amd64 program:** 7.6 MB, from 0.5 on 9.8 MB with TLS. With 300 packages of 1 MB, without icons, the
-  server needs 6 MB of memory and the keeper another 6 MB. The first start takes 4 s
-  (0.1.1: 1.4 to 2.6 s), because every package gets a process of its own; a restart
-  with a data folder takes 0.4 s.
+- **The static amd64 program:** 16.5 MB in 0.10.1 (7.6 MB in 0.1, 9.8 MB with TLS from
+  0.5, more with the database clients). With 300 packages of 1 MB, with icons, the
+  server needs 10 MB of memory and the keeper 6.5 MB, 10 MB with a data folder. The
+  first start takes 1.7 s (0.5: 4 s), because every package is read by a process of its
+  own; a restart with a data folder takes 0.06 s. The whole list of 300 packages is
+  answered in less than a millisecond.
 - **Landlock:** all tests of program, storage and sandbox also ran in a virtual
   machine whose kernel enforces it.
 - **The `.deb`** under systemd on Debian 12 and 13, Ubuntu 22.04 and 24.04, newly

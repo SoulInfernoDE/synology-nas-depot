@@ -91,10 +91,12 @@ Art von Server zu jeder anderen.
   und abgewiesenen Benutzern. Dabei fiel ein echter Fehler auf: Mit
   `PrivateUsers=yes` meldet der Kernel alle Fremden als einen Benutzer, und einer
   von ihnen wurde eingelassen.
-- **Das statische amd64-Programm:** 7,6 MB, ab 0.5 mit TLS 9,8 MB. Mit 300 Paketen zu 1 MB, ohne Symbole,
-  braucht der Server 6 MB Speicher und der Keeper weitere 6 MB. Der erste Start
-  dauert 4 s (0.1.1: 1,4 bis 2,6 s), weil jedes Paket einen eigenen Prozess bekommt;
-  ein Neustart mit Datenordner dauert 0,4 s.
+- **Das statische amd64-Programm:** 16,5 MB in 0.10.1 (7,6 MB in 0.1, 9,8 MB mit TLS ab
+  0.5, mehr mit den Datenbank-Clients). Mit 300 Paketen zu 1 MB, mit Symbolen, braucht
+  der Server 10 MB Speicher und der Keeper 6,5 MB, mit Datenordner 10 MB. Der erste
+  Start dauert 1,7 s (0.5: 4 s), weil jedes Paket von einem eigenen Prozess gelesen
+  wird; ein Neustart mit Datenordner dauert 0,06 s. Die ganze Liste mit 300 Paketen wird
+  in weniger als einer Millisekunde beantwortet.
 - **Landlock:** Alle Tests von Programm, Ablage und Sandbox liefen auch in einer
   virtuellen Maschine, deren Kernel es durchsetzt.
 - **Das `.deb`** unter systemd auf Debian 12 und 13, Ubuntu 22.04 und 24.04, neu

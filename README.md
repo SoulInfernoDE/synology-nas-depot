@@ -33,6 +33,21 @@ do not need Smart NAS Depot; a read-only feed such as SPK Feed is enough.
 > [roadmap](docs/en/roadmap.md). Until 1.0 anything may change between minor
 > versions. [What has been tested and what has not](docs/en/testing.md).
 
+## Why Smart NAS Depot
+
+Where other package servers need PHP or Python, a web server and often a database
+server, Smart NAS Depot is one program:
+
+- **Written in Rust:** one static program of 16 MB for x86-64 and ARM64, nothing else
+  to install, no unsafe code of its own.
+- **Lean and fast:** with 300 packages of 1 MB it is ready after 1.7 s, after a restart
+  with a data folder after 0.06 s, needs about 20 MB of memory for both of its
+  processes, and answers Package Center with the whole list in less than a millisecond.
+- **Easy on disks:** when nobody asks, it reads and writes nothing, so drives can sleep.
+- **Safe by design:** the part on the network can neither write nor start anything,
+  and the part that writes has no network; Landlock and a system call filter confine
+  every process.
+
 ## What it can do
 
 - **Lint:** more than 40 rules from Synology's developer guide for DSM 7, with

@@ -34,6 +34,23 @@ braucht Smart NAS Depot nicht; dafür genügt ein reiner Lese-Feed wie SPK Feed.
 > siehe [Fahrplan](docs/de/roadmap.md). Bis 1.0 kann sich zwischen
 > Minor-Versionen alles ändern. [Was getestet ist und was nicht](docs/de/testing.md).
 
+## Warum Smart NAS Depot
+
+Wo andere Paketserver PHP oder Python, einen Webserver und oft einen Datenbankserver
+brauchen, ist Smart NAS Depot ein einziges Programm:
+
+- **In Rust geschrieben:** ein statisches Programm mit 16 MB für x86-64 und ARM64,
+  sonst nichts zu installieren, kein eigener unsicherer Code.
+- **Schlank und flott:** Mit 300 Paketen zu 1 MB ist es nach 1,7 s bereit, nach einem
+  Neustart mit Datenordner nach 0,06 s, braucht für seine beiden Prozesse etwa 20 MB
+  Speicher und beantwortet das Paket-Zentrum mit der ganzen Liste in weniger als einer
+  Millisekunde.
+- **Schont die Platten:** Fragt niemand, liest und schreibt es nichts; Laufwerke können
+  schlafen.
+- **Sicher gebaut:** Der Teil am Netz kann weder schreiben noch etwas starten, und der
+  Teil, der schreibt, hat kein Netz; Landlock und ein Filter für Systemaufrufe
+  schränken jeden Prozess ein.
+
 ## Was es kann
 
 - **Prüfen:** mehr als 40 Regeln aus Synologys Entwicklerhandbuch für DSM 7,
