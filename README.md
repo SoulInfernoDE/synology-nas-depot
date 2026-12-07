@@ -19,7 +19,11 @@ static binary, no database server, no scripts in the browser.
 packages for Synology DSM and want to check, approve and distribute them from
 their own server, publicly or privately. If your packages already live in
 Forgejo, Gitea or GitHub and you only want to show them in Package Center, you
-do not need Smart NAS Depot; a read-only feed is enough.
+do not need Smart NAS Depot; a read-only feed such as SPK Feed is enough.
+
+<p align="center">
+  <a href="https://github.com/SoulInfernoDE/synology-spk-feed"><img src="docs/spk-feed.svg" width="400" alt="SPK Feed: the lean, read-only package source"></a>
+</p>
 
 > **Status: 0.10.** Checking packages, serving a folder, keeping packages in a storage
 > of their own, receiving uploads, taking over releases, channels, private feeds,

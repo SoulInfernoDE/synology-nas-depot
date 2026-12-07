@@ -20,7 +20,11 @@ Skripte im Browser.
 Synology DSM veröffentlichen und sie auf einem eigenen Server prüfen, freigeben
 und verteilen wollen, öffentlich oder privat. Wer seine Pakete schon in
 Forgejo, Gitea oder auf GitHub hat und sie nur im Paket-Zentrum anzeigen will,
-braucht Smart NAS Depot nicht; dafür genügt ein reiner Lese-Feed.
+braucht Smart NAS Depot nicht; dafür genügt ein reiner Lese-Feed wie SPK Feed.
+
+<p align="center">
+  <a href="https://github.com/SoulInfernoDE/synology-spk-feed/blob/main/README.de.md"><img src="docs/spk-feed.de.svg" width="400" alt="SPK Feed: die schlanke Paketquelle nur zum Lesen"></a>
+</p>
 
 > **Stand: 0.10.** Pakete prüfen, einen Ordner anbieten, Pakete in einer eigenen Ablage
 > aufbewahren, Uploads annehmen, Releases übernehmen, Kanäle, private Feeds,
