@@ -1,0 +1,56 @@
+#!/bin/sh
+# Starts, stops and reports the package source of Smart NAS Depot.
+. "$(dirname "$0")/common"
+SELF=$(cd "$(dirname "$0")" && pwd)/start-stop-status
+
+# Processes whose command line starts with the given text.
+pids_of() {
+  for dir in /proc/[0-9]*; do
+    cmd=$(tr '\0' ' ' <"$dir/cmdline" 2>/dev/null)
+    case "$cmd" in
+      "$1"*) echo "${dir#/proc/}" ;;
+    esac
+  done
+}
+
+server_pids() { pids_of "$BIN serve --config $CONFIG"; }
+loop_pids() { pids_of "/bin/sh $SELF run"; }
+
+case "$1" in
+  start)
+    [ -n "$(loop_pids)$(server_pids)" ] && exit 0
+    prepare_var
+    setsid /bin/sh "$SELF" run </dev/null >/dev/null 2>&1 &
+    exit 0
+    ;;
+  run)
+    # Started again whenever the app changed the settings (exit code 75).
+    while :; do
+      rotate_log
+      "$BIN" serve --config "$CONFIG" --exit-on-config-change </dev/null >>"$LOG" 2>&1
+      [ $? -eq 75 ] || exit 0
+    done
+    ;;
+  stop)
+    for pid in $(loop_pids); do kill "$pid" 2>/dev/null; done
+    pids=$(server_pids)
+    [ -n "$pids" ] && kill $pids 2>/dev/null
+    i=0
+    while [ -n "$(server_pids)" ] && [ "$i" -lt 15 ]; do
+      sleep 1
+      i=$((i + 1))
+    done
+    pids=$(server_pids)
+    [ -n "$pids" ] && kill -9 $pids 2>/dev/null
+    exit 0
+    ;;
+  status)
+    [ -n "$(server_pids)" ] && exit 0
+    exit 3
+    ;;
+  log)
+    echo "$LOG"
+    exit 0
+    ;;
+esac
+exit 0

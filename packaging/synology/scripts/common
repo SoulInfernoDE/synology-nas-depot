@@ -1,0 +1,37 @@
+#!/bin/sh
+# Shared by the package scripts of Smart NAS Depot.
+PKG=${SYNOPKG_PKGNAME:-SmartNASDepot}
+VAR=${SYNOPKG_PKGVAR:-/var/packages/$PKG/var}
+BIN=/var/packages/$PKG/target/bin/nasdepot
+CONFIG=$VAR/nasdepot.toml
+LOG=$VAR/nasdepot.log
+# The shared folder the package asks DSM for (conf/resource).
+SHARE=/var/packages/$PKG/shares/SPK
+
+# Settings for a first start: only Package Center on this NAS. Nothing that
+# exists is ever overwritten, so updates keep everything.
+prepare_var() {
+  umask 077
+  mkdir -p "$VAR/data"
+  if [ ! -e "$CONFIG" ]; then
+    folder=$SHARE
+    [ -d "$folder" ] || folder=$VAR/packages
+    mkdir -p "$folder" 2>/dev/null
+    cat >"$CONFIG.new" <<CONFIG
+# Written by the Smart NAS Depot app. Change the settings in the app;
+# changes made here are replaced the next time the app saves.
+folder = "$folder"
+data = "$VAR/data"
+listen = "127.0.0.1:8086"
+beta = "channel"
+CONFIG
+    mv "$CONFIG.new" "$CONFIG"
+  fi
+}
+
+# Keeps the log small: one older file of at most 1 MB.
+rotate_log() {
+  if [ -f "$LOG" ] && [ "$(wc -c <"$LOG")" -gt 1048576 ]; then
+    mv -f "$LOG" "$LOG.1"
+  fi
+}

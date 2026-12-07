@@ -1,0 +1,1 @@
+Your own package source for Package Center: checks .spk files, keeps them safe and offers them to this NAS, your home network or the internet, also privately to chosen devices.

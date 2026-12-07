@@ -1,0 +1,23 @@
+{
+  "NASDepot.js": {
+    "SYNO.SDS.NASDepot.Application": {
+      "type": "app",
+      "title": "app:title",
+      "desc": "app:desc",
+      "appWindow": "SYNO.SDS.NASDepot.MainWindow",
+      "icon": "images/icon_{0}.png",
+      "allowMultiInstance": false,
+      "allowStandalone": true,
+      "allUsers": false,
+      "texts": "texts",
+      "preloadTexts": ["app:title"],
+      "depend": ["SYNO.SDS.NASDepot.MainWindow"]
+    },
+    "SYNO.SDS.NASDepot.MainWindow": {
+      "type": "lib",
+      "title": "app:title",
+      "icon": "images/icon_{0}.png",
+      "texts": "texts"
+    }
+  }
+}

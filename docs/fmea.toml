@@ -1030,6 +1030,60 @@ en = { failure = "The surroundings switch the sandbox off", effect = "Only the u
 de = { failure = "Die Umgebung schaltet die Sandbox ab", effect = "Nur die Unit schützt", cause = "Von der Unit verbotene Systemaufrufe, andere Version von systemd", measure = "Aufrufe einzeln genannt; jedes Paket wird vor dem Veröffentlichen auf mehreren Distributionen ausprobiert, und beide Schichten müssen aktiv sein" }
 
 [[area]]
+en = "DSM package"
+de = "DSM-Paket"
+
+[[area.row]]
+id = "N1"
+since = "0.11.0"
+severity = 9
+before = { occurrence = 5, detection = 7 }
+after = { occurrence = 1, detection = 3 }
+tests = ["crates/nasdepot/src/dsm.rs::only_marked_posts_of_signed_in_administrators_are_answered", "crates/nasdepot/src/dsm.rs::only_administrators_are_administrators", "crates/nasdepot/tests/dsm.rs::without_dsm_nobody_is_signed_in", "crates/nasdepot/tests/dsm.rs::nothing_from_the_app_becomes_an_option_or_a_path", "crates/nasdepot/src/dsm.rs::names_from_the_app_cannot_become_options_or_paths"]
+en = { failure = "Somebody else uses the interface of the app", effect = "Packages are released, withdrawn or shared, settings changed, by people who must not", cause = "A page of another site sends requests with the administrator's cookie, a user who is no administrator, values that become options or paths", measure = "Only POST with a header of its own, DSM confirms the sign-in, only members of administrators; every value is checked and passed as an argument, never through a shell" }
+de = { failure = "Jemand anderes benutzt die Schnittstelle der App", effect = "Pakete werden freigegeben, zurückgezogen oder geteilt, Einstellungen geändert, von Leuten, die das nicht dürfen", cause = "Eine Seite einer anderen Website sendet Anfragen mit dem Cookie des Administrators, ein Benutzer ohne Administratorrechte, Werte, die zu Optionen oder Pfaden werden", measure = "Nur POST mit eigenem Header, DSM bestätigt die Anmeldung, nur Mitglieder von administrators; jeder Wert wird geprüft und als Argument übergeben, nie über eine Shell" }
+
+[[area.row]]
+id = "N2"
+since = "0.11.0"
+severity = 7
+before = { occurrence = 5, detection = 5 }
+after = { occurrence = 1, detection = 2 }
+tests = ["crates/nasdepot/src/dsm.rs::settings_become_a_file_the_server_accepts", "crates/nasdepot/tests/dsm.rs::settings_that_would_not_work_are_not_written", "crates/nasdepot/tests/dsm.rs::saved_settings_start_the_server_again"]
+en = { failure = "Settings from the app stop the service", effect = "No device gets packages until somebody repairs the file by hand", cause = "A setting the server refuses, a half written file, a server that does not see the change", measure = "Checked like the server checks them before they are written, replaced at once; the server stops with 75 and the package starts it again" }
+de = { failure = "Einstellungen aus der App legen den Dienst lahm", effect = "Kein Gerät bekommt Pakete, bis jemand die Datei von Hand repariert", cause = "Eine Einstellung, die der Server ablehnt, eine halb geschriebene Datei, ein Server, der die Änderung nicht bemerkt", measure = "Geprüft wie vom Server, bevor sie geschrieben werden, auf einmal ersetzt; der Server endet mit 75 und das Paket startet ihn neu" }
+
+[[area.row]]
+id = "N3"
+since = "0.11.0"
+severity = 6
+before = { occurrence = 5, detection = 5 }
+after = { occurrence = 1, detection = 2 }
+tests = ["crates/nasdepot/tests/dsm.rs::uploads_arrive_whole_and_in_order_or_not_at_all", "crates/nasdepot/tests/dsm.rs::what_the_app_does_is_what_the_commands_do"]
+en = { failure = "An upload from the app arrives broken, twice or not whole", effect = "A damaged package is offered, or the disk fills with leftovers", cause = "Pieces lost, repeated or out of order, the window closed during the upload", measure = "Pieces only in order and up to the announced size, only whole files are checked and added, leftovers are removed after a day" }
+de = { failure = "Ein Upload aus der App kommt kaputt, doppelt oder unvollständig an", effect = "Ein beschädigtes Paket wird angeboten, oder die Platte füllt sich mit Resten", cause = "Teile verloren, wiederholt oder in falscher Reihenfolge, das Fenster während des Uploads geschlossen", measure = "Teile nur in Reihenfolge und bis zur angekündigten Größe, nur vollständige Dateien werden geprüft und hinzugefügt, Reste nach einem Tag entfernt" }
+
+[[area.row]]
+id = "N4"
+since = "0.11.0"
+severity = 8
+before = { occurrence = 4, detection = 6 }
+after = { occurrence = 1, detection = 3 }
+tests = ["crates/nasdepot/tests/dsm.rs::the_package_keeps_its_settings_and_data", "ci:lint --strict dist/*.spk"]
+en = { failure = "An update or a new installation of the package loses settings or packages", effect = "Releases, tokens, keys and the log are gone; devices lose their access", cause = "Scripts that write the configuration again, data inside the program folder", measure = "Settings and data only in the package's var folder, which DSM keeps; the scripts never replace what is there; the package is checked by its own linter" }
+de = { failure = "Ein Update oder eine Neuinstallation des Pakets verliert Einstellungen oder Pakete", effect = "Releases, Tokens, Schlüssel und das Protokoll sind weg; Geräte verlieren ihren Zugang", cause = "Skripte, die die Konfiguration neu schreiben, Daten im Programmordner", measure = "Einstellungen und Daten nur im var-Ordner des Pakets, den DSM behält; die Skripte ersetzen nie, was da ist; das Paket wird mit dem eigenen Linter geprüft" }
+
+[[area.row]]
+id = "N5"
+since = "0.11.0"
+severity = 8
+before = { occurrence = 3, detection = 8 }
+after = { occurrence = 2, detection = 6 }
+tests = ["crates/nasdepot/tests/dsm.rs::the_app_says_which_safeguards_the_kernel_offers", "crates/nasdepot/tests/imports.rs::the_process_with_the_network_has_nothing_else", "crates/nasdepot/tests/storage.rs::the_keeper_ends_with_its_server"]
+en = { failure = "Whoever takes over the server reaches more on DSM than elsewhere", effect = "Everything the package's user may read or write is exposed", cause = "DSM 7.2 runs on kernel 4.4 or 5.10, which offer neither Landlock nor seccomp", measure = "Every role a process of its own, a user of its own without rights, only this NAS by default, no unsafe code of its own; the app says which safeguards are missing" }
+de = { failure = "Wer den Server übernimmt, erreicht auf DSM mehr als anderswo", effect = "Alles, was der Benutzer des Pakets lesen oder schreiben darf, liegt offen", cause = "DSM 7.2 läuft auf Kernel 4.4 oder 5.10, die weder Landlock noch seccomp bieten", measure = "Jede Rolle ein eigener Prozess, ein eigener Benutzer ohne Rechte, ab Werk nur diese NAS, kein eigener unsicherer Code; die App sagt, welche Schutzschichten fehlen" }
+
+[[area]]
 en = "Supply chain and project"
 de = "Lieferkette und Projekt"
 

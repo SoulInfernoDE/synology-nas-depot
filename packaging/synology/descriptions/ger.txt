@@ -1,0 +1,1 @@
+Deine eigene Paketquelle für das Paket-Zentrum: prüft .spk-Dateien, bewahrt sie sicher auf und bietet sie dieser NAS, deinem Heimnetz oder dem Internet an, auch privat für ausgewählte Geräte.

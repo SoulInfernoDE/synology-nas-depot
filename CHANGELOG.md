@@ -7,6 +7,22 @@ patch versions only bring corrections.
 
 ## Unreleased
 
+## 0.11.0
+
+- Smart NAS Depot comes as a package for DSM 7 (x86_64 and aarch64) with an app of its
+  own, for people who do not want a command line: a start page that says in one sentence
+  how things stand and what to do next; packages dropped into the app are checked, kept
+  and offered; uploads are released or rejected with one click; groups share packages
+  privately with chosen devices; who may get packages is a choice of three: this NAS,
+  the home network or the internet through DSM's reverse proxy. One click connects
+  Package Center on the same NAS. In English and German, light and dark. See
+  [On a Synology NAS](docs/en/dsm.md).
+- DSM creates a shared folder `SPK`; what is put there is offered as well. Settings and
+  data stay when the package is updated or installed again.
+- `serve --exit-on-config-change` stops with code 75 when the configuration file
+  changes, so that a supervisor starts the server again with it.
+- The app tells when the kernel offers neither Landlock nor seccomp, as DSM 7.2 does not.
+
 ## 0.10.1
 
 - Fixed: devices with beta updates switched on saw an update to a beta version that

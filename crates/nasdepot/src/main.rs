@@ -1,5 +1,7 @@
 //! Command line entry point of nasdepot.
 
+#[cfg(unix)]
+mod dsm;
 mod store;
 
 use std::io::Write;
@@ -471,7 +473,15 @@ fn cli() -> Command {
                         .help(t!("cli-beta")),
                 ),
         )
-        .subcommand(server_args(Command::new("serve").about(t!("cli-serve"))))
+        .subcommand(
+            server_args(Command::new("serve").about(t!("cli-serve"))).arg(
+                Arg::new("exit-on-config-change")
+                    .long("exit-on-config-change")
+                    .action(ArgAction::SetTrue)
+                    .requires("config")
+                    .help(t!("cli-exit-on-config-change")),
+            ),
+        )
         .subcommand(server_args(Command::new("doctor").about(t!("cli-doctor"))))
         .subcommand(
             Command::new("healthcheck")
@@ -565,6 +575,11 @@ fn cli() -> Command {
         .subcommand(Command::new("fetch").hide(true))
         .subcommand(Command::new("link").hide(true))
         .subcommand(Command::new("vouch").hide(true))
+        .subcommand(
+            Command::new("dsm-api")
+                .hide(true)
+                .arg(path_arg("var", "cli-dsm-var").required(true)),
+        )
         .subcommand(
             Command::new("check").hide(true).arg(
                 Arg::new("max-bytes")
@@ -725,7 +740,14 @@ fn main() -> ExitCode {
         Some(("inspect", args)) => inspect(args),
         Some(("explain", args)) => explain(args.get_one::<String>("code").map(String::as_str)),
         Some(("preview", args)) => preview_folder(args),
-        Some(("serve", args)) => config(args).and_then(|config| serve(&config)),
+        Some(("serve", args)) => {
+            config(args).and_then(|config| serve(&config, config_watch(args)?))
+        }
+        #[cfg(unix)]
+        Some(("dsm-api", args)) => {
+            let var = args.get_one::<PathBuf>("var").cloned().unwrap_or_default();
+            Ok(dsm::run(&var))
+        }
         Some(("doctor", args)) => config(args).and_then(|config| examine(&config)),
         Some(("healthcheck", args)) => healthcheck(args),
         Some(("add", args)) => store::add(args),
@@ -1074,7 +1096,33 @@ fn print(write: impl FnOnce(&mut dyn Write) -> std::io::Result<()>) -> Result<()
     }
 }
 
-fn serve(config: &Config) -> Result<ExitCode, String> {
+/// Exit code of `serve` when its configuration changed and it wants to be started
+/// again (`EX_TEMPFAIL`).
+const CONFIG_CHANGED: u8 = 75;
+
+#[cfg(target_os = "linux")]
+type ConfigWatch = nasdepot::watch::FileWatch;
+#[cfg(not(target_os = "linux"))]
+type ConfigWatch = ();
+
+/// With `--exit-on-config-change`, what notices that the file was changed.
+fn config_watch(args: &ArgMatches) -> Result<Option<ConfigWatch>, String> {
+    if !args.get_flag("exit-on-config-change") {
+        return Ok(None);
+    }
+    let path = args
+        .get_one::<PathBuf>("config")
+        .cloned()
+        .unwrap_or_default();
+    #[cfg(target_os = "linux")]
+    return ConfigWatch::new(&path)
+        .map(Some)
+        .map_err(|error| nasdepot::config::explain(&path, &error));
+    #[cfg(not(target_os = "linux"))]
+    return Err(t!("watch-unavailable", error = path.display(), seconds = 0));
+}
+
+fn serve(config: &Config, config_watch: Option<ConfigWatch>) -> Result<ExitCode, String> {
     config.check()?;
     log_to_stderr();
     let folder = if config.folder.as_os_str().is_empty() {
@@ -1136,6 +1184,30 @@ fn serve(config: &Config) -> Result<ExitCode, String> {
         .enable_all()
         .build()
         .map_err(|error| error.to_string())?;
+    // The configuration changed: the server stops as it would on SIGTERM.
+    let (changed, stopped) = tokio::sync::watch::channel(false);
+    #[cfg(target_os = "linux")]
+    if let Some(watch) = config_watch {
+        std::thread::Builder::new()
+            .name("config".to_owned())
+            .spawn(move || {
+                watch.wait();
+                let _ = changed.send(true);
+            })
+            .map_err(|error| error.to_string())?;
+    }
+    #[cfg(not(target_os = "linux"))]
+    let _ = (config_watch, changed);
+    let restarting = stopped.clone();
+    let stop = move || {
+        let mut stopped = stopped.clone();
+        async move {
+            tokio::select! {
+                () = conn::shutdown_signal() => {}
+                _ = stopped.wait_for(|changed| *changed) => {}
+            }
+        }
+    };
     runtime.block_on(async move {
         let limits = conn::Limits {
             connections: config.limits.connections,
@@ -1198,12 +1270,7 @@ fn serve(config: &Config) -> Result<ExitCode, String> {
             );
         }
         let listeners = listeners.into_iter().map(|(socket, _)| socket).collect();
-        let feed = conn::serve(
-            listeners,
-            server::router(&app),
-            limits.clone(),
-            conn::shutdown_signal(),
-        );
+        let feed = conn::serve(listeners, server::router(&app), limits.clone(), stop());
         let numbers = async {
             if !metrics_listeners.is_empty() {
                 let limits = conn::Limits {
@@ -1211,7 +1278,7 @@ fn serve(config: &Config) -> Result<ExitCode, String> {
                     users: limits.users.clone(),
                 };
                 let router = server::metrics_router(&app);
-                let stop = conn::shutdown_signal();
+                let stop = stop();
                 conn::serve(metrics_listeners, router, limits, stop).await;
             }
         };
@@ -1223,7 +1290,7 @@ fn serve(config: &Config) -> Result<ExitCode, String> {
             let routes = server::upload_router(&app);
             #[cfg(not(unix))]
             let routes = axum::Router::new();
-            let stop = conn::shutdown_signal();
+            let stop = stop();
             conn::serve(upload_listeners, routes, limits.clone(), stop).await;
         };
         tokio::join!(feed, uploads, numbers);
@@ -1243,6 +1310,10 @@ fn serve(config: &Config) -> Result<ExitCode, String> {
                 }
                 tokio::time::sleep(Duration::from_millis(10)).await;
             }
+        }
+        if *restarting.borrow() {
+            tracing::info!("{}", t!("server-config-changed"));
+            return Ok(ExitCode::from(CONFIG_CHANGED));
         }
         Ok(ExitCode::SUCCESS)
     })

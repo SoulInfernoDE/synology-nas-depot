@@ -10,7 +10,7 @@ Priority is *high* if S ≥ 9 and (O ≥ 3 or D ≥ 5), or if RPN ≥ 125; *medi
 
 **All ratings are estimates.** They order the work and prove nothing. They are reviewed before every minor version and after every incident.
 
-Without measures high / medium / low: 95 / 9 / 0. With measures: 0 / 5 / 99.
+Without measures high / medium / low: 100 / 9 / 0. With measures: 0 / 6 / 103.
 
 ## Upload
 
@@ -155,6 +155,16 @@ Without measures high / medium / low: 95 / 9 / 0. With measures: 0 / 5 / 99.
 | B9 | The process that keeps the database is lost → No changes noticed any more | Crash, lack of memory | 6 | 4·6 | **144** high | What is known is still offered; error in the log, health check fails | `the_server_goes_on_without_its_keeper`, `the_keeper_ends_with_its_server`, `the_server_waits_for_its_keeper_when_it_stops` | 0.2.0 | 2·2 | **24** low |
 | B10 | An attacker takes over the server process → Foreign packages stored, files read | Mistake in the HTTP part | 9 | 3·6 | **162** high | The server cannot write and not start anything; the keeper reads only packages in the folder and has no network | `the_keeper_writes_only_in_the_data_folder`, `the_keeper_reads_only_packages_in_the_folder`, `sockets_passed_by_systemd_are_used` | 0.2.0 | 1·3 | **27** low |
 | B11 | The surroundings switch the sandbox off → Only the unit protects | System calls forbidden by the unit, other version of systemd | 8 | 5·8 | **320** high | Calls named one by one; every package is tried on several distributions before it is published, and both layers have to be active | `ci:packaging/try-deb.sh` | 0.2.0 | 1·2 | **16** low |
+
+## DSM package
+
+| ID | Failure → effect | Cause | S | O·D | RPN | Measure | Tests | Since | O·D | RPN |
+|---|---|---|---|---|---|---|---|---|---|---|
+| N1 | Somebody else uses the interface of the app → Packages are released, withdrawn or shared, settings changed, by people who must not | A page of another site sends requests with the administrator's cookie, a user who is no administrator, values that become options or paths | 9 | 5·7 | **315** high | Only POST with a header of its own, DSM confirms the sign-in, only members of administrators; every value is checked and passed as an argument, never through a shell | `only_marked_posts_of_signed_in_administrators_are_answered`, `only_administrators_are_administrators`, `without_dsm_nobody_is_signed_in`, `nothing_from_the_app_becomes_an_option_or_a_path`, `names_from_the_app_cannot_become_options_or_paths` | 0.11.0 | 1·3 | **27** low |
+| N2 | Settings from the app stop the service → No device gets packages until somebody repairs the file by hand | A setting the server refuses, a half written file, a server that does not see the change | 7 | 5·5 | **175** high | Checked like the server checks them before they are written, replaced at once; the server stops with 75 and the package starts it again | `settings_become_a_file_the_server_accepts`, `settings_that_would_not_work_are_not_written`, `saved_settings_start_the_server_again` | 0.11.0 | 1·2 | **14** low |
+| N3 | An upload from the app arrives broken, twice or not whole → A damaged package is offered, or the disk fills with leftovers | Pieces lost, repeated or out of order, the window closed during the upload | 6 | 5·5 | **150** high | Pieces only in order and up to the announced size, only whole files are checked and added, leftovers are removed after a day | `uploads_arrive_whole_and_in_order_or_not_at_all`, `what_the_app_does_is_what_the_commands_do` | 0.11.0 | 1·2 | **12** low |
+| N4 | An update or a new installation of the package loses settings or packages → Releases, tokens, keys and the log are gone; devices lose their access | Scripts that write the configuration again, data inside the program folder | 8 | 4·6 | **192** high | Settings and data only in the package's var folder, which DSM keeps; the scripts never replace what is there; the package is checked by its own linter | `the_package_keeps_its_settings_and_data`, `ci:lint --strict dist/*.spk` | 0.11.0 | 1·3 | **24** low |
+| N5 | Whoever takes over the server reaches more on DSM than elsewhere → Everything the package's user may read or write is exposed | DSM 7.2 runs on kernel 4.4 or 5.10, which offer neither Landlock nor seccomp | 8 | 3·8 | **192** high | Every role a process of its own, a user of its own without rights, only this NAS by default, no unsafe code of its own; the app says which safeguards are missing | `the_app_says_which_safeguards_the_kernel_offers`, `the_process_with_the_network_has_nothing_else`, `the_keeper_ends_with_its_server` | 0.11.0 | 2·6 | **96** medium |
 
 ## Supply chain and project
 

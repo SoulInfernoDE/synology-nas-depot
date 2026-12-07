@@ -139,6 +139,22 @@ pub fn enter_check() -> Sandbox {
     }
 }
 
+/// Whether the kernel offers Landlock. Only asks: nothing is confined.
+#[cfg(target_os = "linux")]
+pub fn landlock_offered() -> bool {
+    use landlock::{ABI, Access, AccessFs, CompatLevel, Compatible, Ruleset, RulesetAttr};
+    Ruleset::default()
+        .set_compatibility(CompatLevel::HardRequirement)
+        .handle_access(AccessFs::from_all(ABI::V1))
+        .and_then(Ruleset::create)
+        .is_ok()
+}
+
+#[cfg(not(target_os = "linux"))]
+pub fn landlock_offered() -> bool {
+    false
+}
+
 #[cfg(target_os = "linux")]
 fn confine(rights: &Rights<'_>) -> Files {
     use landlock::{

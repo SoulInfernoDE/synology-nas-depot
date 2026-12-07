@@ -1,0 +1,3 @@
+[app]
+title = "Smart NAS Depot"
+desc = "Package source and registry for .spk files"

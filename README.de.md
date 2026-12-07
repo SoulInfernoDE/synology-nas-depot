@@ -26,10 +26,10 @@ braucht Smart NAS Depot nicht; dafür genügt ein reiner Lese-Feed wie SPK Feed.
   <a href="https://github.com/SoulInfernoDE/synology-spk-feed/blob/main/README.de.md"><img src="docs/spk-feed.de.svg" width="400" alt="SPK Feed: die schlanke Paketquelle nur zum Lesen"></a>
 </p>
 
-> **Stand: 0.10.** Pakete prüfen, einen Ordner anbieten, Pakete in einer eigenen Ablage
+> **Stand: 0.11.** Pakete prüfen, einen Ordner anbieten, Pakete in einer eigenen Ablage
 > aufbewahren, Uploads annehmen, Releases übernehmen, Kanäle, private Feeds,
-> Seiten für Browser, Workflows ohne Geheimnis, Attestierungen und Datenbanken auf
-> einem Server funktionieren. Bis 0.9 hieß das Programm smartspk; ein Update übernimmt
+> Seiten für Browser, Workflows ohne Geheimnis, Attestierungen, Datenbanken auf
+> einem Server und ein Paket für DSM mit eigener App funktionieren. Bis 0.9 hieß das Programm smartspk; ein Update übernimmt
 > alles davon, siehe [Umbenannt](docs/de/renamed.md). Das Übrige folgt in kleinen Schritten,
 > siehe [Fahrplan](docs/de/roadmap.md). Bis 1.0 kann sich zwischen
 > Minor-Versionen alles ändern. [Was getestet ist und was nicht](docs/de/testing.md).
@@ -84,6 +84,19 @@ brauchen, ist Smart NAS Depot ein einziges Programm:
   Siehe [MCP](docs/de/mcp.md).
 - **Bibliothek:** Leser, Filter und Linter gibt es auch als Crate
   [`spk-format`](crates/spk-format/README.de.md).
+
+## Auf einer Synology-NAS
+
+Smart NAS Depot gibt es als Paket für DSM 7 mit eigener App: im Paket-Zentrum
+installieren, `.spk`-Dateien in die App ziehen, Wartendes freigeben, privat mit
+ausgewählten Geräten teilen und festlegen, wer deine Pakete beziehen darf, ohne einen
+Befehl zu tippen. Ein Klick verbindet das Paket-Zentrum derselben NAS. Siehe
+[Auf einer Synology-NAS](docs/de/dsm.md).
+
+<p align="center">
+  <img src="docs/screenshots/app-start-de.png" width="49%" alt="Die Startseite der App: Statusring, ein Satz zum Stand und die nächsten Schritte">
+  <img src="docs/screenshots/app-packages-de.png" width="49%" alt="Die Paketseite: eine Ablagefläche für Dateien und ein Upload, der auf Freigabe wartet">
+</p>
 
 ## Pakete prüfen
 
@@ -161,12 +174,12 @@ andere Rechner nicht gemeldet; dafür `rescan_seconds` setzen oder nach Änderun
 
 ## Installieren
 
-Releases enthalten statische Programme und `.deb`-Pakete für amd64 und arm64,
-dazu gibt es ein Container-Image. Jede Datei trägt eine Attestierung, die den
+Releases enthalten statische Programme, `.deb`-Pakete und Pakete für DSM 7 für amd64
+und arm64, dazu gibt es ein Container-Image. Jede Datei trägt eine Attestierung, die den
 Workflow und den Commit nennt, aus dem sie gebaut wurde:
 
 ```sh
-gh attestation verify nasdepot_0.10.1_linux_amd64 --repo SoulInfernoDE/synology-nas-depot
+gh attestation verify nasdepot_0.11.0_linux_amd64 --repo SoulInfernoDE/synology-nas-depot
 ```
 
 Das braucht eine neuere Version von `gh`; die 2.45 aus Ubuntu 24.04 kennt den
@@ -178,7 +191,7 @@ Befehlszeile:
 
 ```sh
 docker run --read-only --cap-drop ALL -p 127.0.0.1:8085:8080 \
-  -v "$PWD/packages:/packages:ro" ghcr.io/soulinfernode/nasdepot:0.10.1 \
+  -v "$PWD/packages:/packages:ro" ghcr.io/soulinfernode/nasdepot:0.11.0 \
   serve /packages --listen 0.0.0.0:8080 --public --public-url http://127.0.0.1:8085
 ```
 

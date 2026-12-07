@@ -63,6 +63,8 @@ jobs:
       - run: cargo test --workspace --features spk-format/testing --locked
       - name: Without MCP
         run: cargo test -p nasdepot --no-default-features --locked
+      - name: The interface of the DSM app, with the stand-in for DSM's sign-in
+        run: cargo test -p nasdepot --features dsm-stand-in --test dsm --locked
       - name: Optimized build, as released
         run: cargo test --release -p nasdepot --locked
 

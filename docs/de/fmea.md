@@ -10,7 +10,7 @@ Priorität ist *hoch*, wenn S ≥ 9 und (A ≥ 3 oder E ≥ 5), oder wenn RPZ �
 
 **Alle Bewertungen sind Schätzungen.** Sie ordnen die Arbeit und beweisen nichts. Sie werden vor jeder Minor-Version und nach jedem Vorfall überprüft.
 
-Ohne Maßnahmen hoch / mittel / niedrig: 95 / 9 / 0. Mit Maßnahmen: 0 / 5 / 99.
+Ohne Maßnahmen hoch / mittel / niedrig: 100 / 9 / 0. Mit Maßnahmen: 0 / 6 / 103.
 
 ## Upload
 
@@ -155,6 +155,16 @@ Ohne Maßnahmen hoch / mittel / niedrig: 95 / 9 / 0. Mit Maßnahmen: 0 / 5 / 99.
 | B9 | Der Prozess, der die Datenbank führt, geht verloren → Änderungen werden nicht mehr bemerkt | Absturz, Speichermangel | 6 | 4·6 | **144** hoch | Bekanntes wird weiter angeboten; Fehler im Protokoll, Zustandsprüfung schlägt fehl | `the_server_goes_on_without_its_keeper`, `the_keeper_ends_with_its_server`, `the_server_waits_for_its_keeper_when_it_stops` | 0.2.0 | 2·2 | **24** niedrig |
 | B10 | Ein Angreifer übernimmt den Serverprozess → Fremde Pakete abgelegt, Dateien gelesen | Fehler im HTTP-Teil | 9 | 3·6 | **162** hoch | Der Server kann nichts schreiben und nichts starten; der Keeper liest nur Pakete im Ordner und hat kein Netz | `the_keeper_writes_only_in_the_data_folder`, `the_keeper_reads_only_packages_in_the_folder`, `sockets_passed_by_systemd_are_used` | 0.2.0 | 1·3 | **27** niedrig |
 | B11 | Die Umgebung schaltet die Sandbox ab → Nur die Unit schützt | Von der Unit verbotene Systemaufrufe, andere Version von systemd | 8 | 5·8 | **320** hoch | Aufrufe einzeln genannt; jedes Paket wird vor dem Veröffentlichen auf mehreren Distributionen ausprobiert, und beide Schichten müssen aktiv sein | `ci:packaging/try-deb.sh` | 0.2.0 | 1·2 | **16** niedrig |
+
+## DSM-Paket
+
+| ID | Fehler → Folge | Ursache | S | A·E | RPZ | Maßnahme | Tests | Ab | A·E | RPZ |
+|---|---|---|---|---|---|---|---|---|---|---|
+| N1 | Jemand anderes benutzt die Schnittstelle der App → Pakete werden freigegeben, zurückgezogen oder geteilt, Einstellungen geändert, von Leuten, die das nicht dürfen | Eine Seite einer anderen Website sendet Anfragen mit dem Cookie des Administrators, ein Benutzer ohne Administratorrechte, Werte, die zu Optionen oder Pfaden werden | 9 | 5·7 | **315** hoch | Nur POST mit eigenem Header, DSM bestätigt die Anmeldung, nur Mitglieder von administrators; jeder Wert wird geprüft und als Argument übergeben, nie über eine Shell | `only_marked_posts_of_signed_in_administrators_are_answered`, `only_administrators_are_administrators`, `without_dsm_nobody_is_signed_in`, `nothing_from_the_app_becomes_an_option_or_a_path`, `names_from_the_app_cannot_become_options_or_paths` | 0.11.0 | 1·3 | **27** niedrig |
+| N2 | Einstellungen aus der App legen den Dienst lahm → Kein Gerät bekommt Pakete, bis jemand die Datei von Hand repariert | Eine Einstellung, die der Server ablehnt, eine halb geschriebene Datei, ein Server, der die Änderung nicht bemerkt | 7 | 5·5 | **175** hoch | Geprüft wie vom Server, bevor sie geschrieben werden, auf einmal ersetzt; der Server endet mit 75 und das Paket startet ihn neu | `settings_become_a_file_the_server_accepts`, `settings_that_would_not_work_are_not_written`, `saved_settings_start_the_server_again` | 0.11.0 | 1·2 | **14** niedrig |
+| N3 | Ein Upload aus der App kommt kaputt, doppelt oder unvollständig an → Ein beschädigtes Paket wird angeboten, oder die Platte füllt sich mit Resten | Teile verloren, wiederholt oder in falscher Reihenfolge, das Fenster während des Uploads geschlossen | 6 | 5·5 | **150** hoch | Teile nur in Reihenfolge und bis zur angekündigten Größe, nur vollständige Dateien werden geprüft und hinzugefügt, Reste nach einem Tag entfernt | `uploads_arrive_whole_and_in_order_or_not_at_all`, `what_the_app_does_is_what_the_commands_do` | 0.11.0 | 1·2 | **12** niedrig |
+| N4 | Ein Update oder eine Neuinstallation des Pakets verliert Einstellungen oder Pakete → Releases, Tokens, Schlüssel und das Protokoll sind weg; Geräte verlieren ihren Zugang | Skripte, die die Konfiguration neu schreiben, Daten im Programmordner | 8 | 4·6 | **192** hoch | Einstellungen und Daten nur im var-Ordner des Pakets, den DSM behält; die Skripte ersetzen nie, was da ist; das Paket wird mit dem eigenen Linter geprüft | `the_package_keeps_its_settings_and_data`, `ci:lint --strict dist/*.spk` | 0.11.0 | 1·3 | **24** niedrig |
+| N5 | Wer den Server übernimmt, erreicht auf DSM mehr als anderswo → Alles, was der Benutzer des Pakets lesen oder schreiben darf, liegt offen | DSM 7.2 läuft auf Kernel 4.4 oder 5.10, die weder Landlock noch seccomp bieten | 8 | 3·8 | **192** hoch | Jede Rolle ein eigener Prozess, ein eigener Benutzer ohne Rechte, ab Werk nur diese NAS, kein eigener unsicherer Code; die App sagt, welche Schutzschichten fehlen | `the_app_says_which_safeguards_the_kernel_offers`, `the_process_with_the_network_has_nothing_else`, `the_keeper_ends_with_its_server` | 0.11.0 | 2·6 | **96** mittel |
 
 ## Lieferkette und Projekt
 

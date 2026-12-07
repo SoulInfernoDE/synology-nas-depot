@@ -2,7 +2,7 @@
 
 [English](../en/testing.md)
 
-Stand von Version 0.10.1. Die Lücken stehen offen da, damit jeder entscheiden
+Stand von Version 0.11.0. Die Lücken stehen offen da, damit jeder entscheiden
 kann, ob es für den eigenen Zweck reicht.
 
 ## Automatische Tests
@@ -78,6 +78,19 @@ Art von Server zu jeder anderen.
   Fehler auf, beide in 0.5.1 behoben: Links wurden mit einem Neustart ungültig, obwohl DSM
   Listen aufbewahrt, und falsche Schlüssel sperrten auch Geräte mit gutem Schlüssel hinter
   derselben Adresse aus.
+- **Das DSM-Paket von 0.11 auf Virtual DSM 7.4.1 (x86_64):** Installieren, Aktualisieren
+  von 0.10.1 und zwischen Builds, Deinstallieren und neu Installieren behalten
+  Einstellungen, Pakete, Gruppen und Geräte; DSM legt den freigegebenen Ordner `SPK` an und
+  gibt dem Benutzer des Pakets Zugriff. Die Schnittstelle der App wurde über den Webserver
+  von DSM mit angemeldetem Administrator benutzt, so wie die App in einem DSM-Fenster sie
+  benutzt: Hochladen in Stücken, eine Gruppe mit einem Gerät, Heimnetz und zurück mit
+  Neustart des Dienstes, das Paket-Zentrum derselben NAS mit einem Klick verbunden, ein über
+  die App hochgeladenes Paket von dort installiert. Die App selbst wurde in einem Browser mit
+  Stand-in für die Anmeldung von DSM durchgeklickt (`cargo xtask ui-preview`), in beiden
+  Sprachen, hell und dunkel; noch nicht in einem echten DSM-Fenster. Unterwegs gefunden: DSM
+  hält die Eingabe eines CGI-Programms nach dem Body offen, Lesen bis zu ihrem Ende endete
+  also nie; direkt nach einer Anmeldung kennt DSM die Sitzung manchmal noch nicht; Kernel 4.4
+  von DSM 7.2 bietet weder Landlock noch seccomp.
 - **Betaversionen und Links mit dem Paket-Zentrum von Virtual DSM 7.4.1,** mit 0.10.0
   und 0.10.1, der Server auf einem anderen Rechner und `public_url` auf einen Namen, der
   nicht auflöst. Mit 0.10.0 legte DSM die Betaversion unter `beta_packages` ab, wo der

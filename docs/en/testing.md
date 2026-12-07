@@ -2,7 +2,7 @@
 
 [Deutsch](../de/testing.md)
 
-State of version 0.10.1. Honest about the gaps, so that you can decide whether it
+State of version 0.11.0. Honest about the gaps, so that you can decide whether it
 is enough for you.
 
 ## Automatic tests
@@ -73,6 +73,18 @@ to every other.
   for another network, the main feed switched off. This uncovered two mistakes, both
   corrected in 0.5.1: links became invalid with a restart although DSM keeps lists, and
   wrong keys also locked out devices with a good one behind the same address.
+- **The DSM package of 0.11 on Virtual DSM 7.4.1 (x86_64):** installing, updating from
+  0.10.1 and between builds, uninstalling and installing again keep settings, packages,
+  groups and devices; DSM creates the shared folder `SPK` and gives the package's user
+  access. The interface of the app was used through DSM's web server with a signed-in
+  administrator, as the app in a DSM window uses it: uploading in pieces, a group with a
+  device, the home network and back with a restart of the service, Package Center on the
+  same NAS connected in one click, a package uploaded through the app installed from it.
+  The app itself was clicked through in a browser with a stand-in for DSM's sign-in
+  (`cargo xtask ui-preview`), in both languages, light and dark; not yet in a real DSM
+  window. Found on the way: DSM keeps the input of a CGI program open after the body,
+  so reading to its end never finished; right after a sign-in DSM sometimes does not know
+  the session yet; kernel 4.4 of DSM 7.2 offers neither Landlock nor seccomp.
 - **Beta versions and links with Package Center of Virtual DSM 7.4.1,** with 0.10.0 and
   0.10.1, the server on another machine and `public_url` set to a name that does not
   resolve. With 0.10.0 DSM filed the beta version under `beta_packages`, where the code

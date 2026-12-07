@@ -25,10 +25,10 @@ do not need Smart NAS Depot; a read-only feed such as SPK Feed is enough.
   <a href="https://github.com/SoulInfernoDE/synology-spk-feed"><img src="docs/spk-feed.svg" width="400" alt="SPK Feed: the lean, read-only package source"></a>
 </p>
 
-> **Status: 0.10.** Checking packages, serving a folder, keeping packages in a storage
+> **Status: 0.11.** Checking packages, serving a folder, keeping packages in a storage
 > of their own, receiving uploads, taking over releases, channels, private feeds,
-> pages for browsers, workflows without secrets, attestations and databases on a
-> server work. Until 0.9 the program was called smartspk; an update takes over
+> pages for browsers, workflows without secrets, attestations, databases on a
+> server and a package for DSM with an app of its own work. Until 0.9 the program was called smartspk; an update takes over
 > everything of it, see [Renamed](docs/en/renamed.md). The rest follows in small steps, see the
 > [roadmap](docs/en/roadmap.md). Until 1.0 anything may change between minor
 > versions. [What has been tested and what has not](docs/en/testing.md).
@@ -78,6 +78,18 @@ server, Smart NAS Depot is one program:
   Read-only, confined to the folders you name, on request over the network. See [MCP](docs/en/mcp.md).
 - **Library:** the reader, filter and linter are also available as the crate
   [`spk-format`](crates/spk-format/README.md).
+
+## On a Synology NAS
+
+Smart NAS Depot comes as a package for DSM 7 with an app of its own: install it in
+Package Center, drop `.spk` files into the app, release what waits, share privately
+with chosen devices and choose who may get your packages, without typing a command.
+One click connects Package Center on the same NAS. See [On a Synology NAS](docs/en/dsm.md).
+
+<p align="center">
+  <img src="docs/screenshots/app-start-en.png" width="49%" alt="The start page of the app: status ring, a sentence on how things stand and the next steps">
+  <img src="docs/screenshots/app-packages-en.png" width="49%" alt="The packages page: a place to drop files and an upload waiting to be released">
+</p>
 
 ## Checking packages
 
@@ -152,12 +164,12 @@ other machines' changes are not reported; set `rescan_seconds` or run
 
 ## Installing
 
-Releases contain static binaries and `.deb` packages for amd64 and arm64, and
-there is a container image. Every file carries an attestation that names the
+Releases contain static binaries, `.deb` packages and packages for DSM 7 for amd64 and
+arm64, and there is a container image. Every file carries an attestation that names the
 workflow and the commit it was built from:
 
 ```sh
-gh attestation verify nasdepot_0.10.1_linux_amd64 --repo SoulInfernoDE/synology-nas-depot
+gh attestation verify nasdepot_0.11.0_linux_amd64 --repo SoulInfernoDE/synology-nas-depot
 ```
 
 This takes a recent version of `gh`; the 2.45 that Ubuntu 24.04 ships does not
@@ -168,7 +180,7 @@ as in [compose.yaml](deploy/docker/compose.yaml) or on the command line:
 
 ```sh
 docker run --read-only --cap-drop ALL -p 127.0.0.1:8085:8080 \
-  -v "$PWD/packages:/packages:ro" ghcr.io/soulinfernode/nasdepot:0.10.1 \
+  -v "$PWD/packages:/packages:ro" ghcr.io/soulinfernode/nasdepot:0.11.0 \
   serve /packages --listen 0.0.0.0:8080 --public --public-url http://127.0.0.1:8085
 ```
 

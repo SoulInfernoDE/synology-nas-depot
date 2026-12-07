@@ -134,6 +134,56 @@ pub fn tr(id: &str, args: &[(&str, String)]) -> String {
     tr_in(language(), id, args)
 }
 
+/// The messages whose id starts with `prefix`, in `language` with English as the
+/// fallback. Every variable stays in the text as `{name}`, for a page to fill in.
+pub fn messages(language: &str, prefix: &str) -> Vec<(String, String)> {
+    let english = CATALOGS.first().map_or("", |(_, source)| source);
+    let mut all = Vec::new();
+    let mut current: Option<(String, String)> = None;
+    for line in english.lines().chain(std::iter::once("")) {
+        let continued = line.starts_with([' ', '\t']) || line.starts_with('.');
+        if continued {
+            if let Some((_, text)) = &mut current {
+                text.push_str(line);
+                text.push('\n');
+            }
+            continue;
+        }
+        all.extend(current.take());
+        if let Some((id, rest)) = line.split_once(" =")
+            && id.starts_with(prefix)
+            && !id.contains(' ')
+        {
+            current = Some((id.to_owned(), format!("{rest}\n")));
+        }
+    }
+    all.into_iter()
+        .map(|(id, source)| {
+            let names = variables(&source);
+            let args: Vec<(&str, String)> = names
+                .iter()
+                .map(|name| (name.as_str(), format!("{{{name}}}")))
+                .collect();
+            let text = tr_in(language, &id, &args);
+            (id, text)
+        })
+        .collect()
+}
+
+/// Names of the variables `{ $name }` in the text of a message.
+fn variables(source: &str) -> Vec<String> {
+    let mut names: Vec<String> = source
+        .split("{ $")
+        .skip(1)
+        .filter_map(|rest| rest.split([' ', '}']).next())
+        .filter(|name| !name.is_empty())
+        .map(str::to_owned)
+        .collect();
+    names.sort();
+    names.dedup();
+    names
+}
+
 /// Text of a lint finding.
 pub fn finding(language: &str, finding: &Finding) -> String {
     tr_in(language, &format!("lint-{}", finding.code), &finding.args)
@@ -180,6 +230,36 @@ mod tests {
             assert!(out.insert(m.id.name.to_owned(), parts).is_none());
         }
         out
+    }
+
+    #[test]
+    fn the_app_gets_its_texts_with_places_for_values() {
+        let english = messages("en", "app-");
+        let german = messages("de", "app-");
+        assert!(english.len() > 100, "{}", english.len());
+        assert_eq!(english.len(), german.len());
+        let find = |all: &[(String, String)], id: &str| {
+            all.iter()
+                .find(|(found, _)| found == id)
+                .map_or_else(String::new, |(_, text)| text.clone())
+        };
+        assert_eq!(
+            find(&english, "app-ring-label"),
+            "{offered} offered, {waiting} waiting"
+        );
+        assert_eq!(
+            find(&german, "app-ring-label"),
+            "{offered} angeboten, {waiting} wartend"
+        );
+        assert_eq!(find(&german, "app-nav-packages"), "Pakete");
+        // Nothing but the app's own messages.
+        assert!(english.iter().all(|(id, _)| id.starts_with("app-")));
+        assert!(
+            messages("xx", "app-")
+                .iter()
+                .zip(&english)
+                .all(|(a, b)| a == b)
+        );
     }
 
     #[test]

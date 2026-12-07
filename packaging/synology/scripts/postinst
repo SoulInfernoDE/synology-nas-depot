@@ -1,0 +1,4 @@
+#!/bin/sh
+. "$(dirname "$0")/common"
+prepare_var
+exit 0

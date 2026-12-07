@@ -45,6 +45,10 @@ jobs:
           version=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n 1)
           cp "target/$TARGET/release/nasdepot" "dist/nasdepot_${version}_linux_$ARCH"
           packaging/build-deb.sh "target/$TARGET/release/nasdepot" "$ARCH" dist
+          # The package for DSM, checked by the program it contains.
+          case "$ARCH" in amd64) dsm_arch=x86_64 ;; arm64) dsm_arch=aarch64 ;; esac
+          packaging/build-spk.sh "target/$TARGET/release/nasdepot" "$dsm_arch" dist
+          "target/$TARGET/release/nasdepot" lint --strict dist/*.spk
           cargo install --locked --version 0.5.10 cargo-cyclonedx
           cargo cyclonedx --manifest-path crates/nasdepot/Cargo.toml --target "$TARGET" --format json
           cp crates/nasdepot/*.cdx.json "dist/nasdepot_${version}_linux_$ARCH.cdx.json"

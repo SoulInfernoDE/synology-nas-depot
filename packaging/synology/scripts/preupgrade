@@ -1,0 +1,3 @@
+#!/bin/sh
+# Nothing to do: settings and data stay in the package's var folder.
+exit 0

@@ -10,7 +10,7 @@ use crate::t;
 const FALLBACK: Duration = Duration::from_mins(15);
 
 #[cfg(target_os = "linux")]
-pub use linux::{Watcher, is_network_drive};
+pub use linux::{FileWatch, Watcher, is_network_drive};
 
 #[cfg(not(target_os = "linux"))]
 pub fn is_network_drive(_folder: &Path) -> bool {
@@ -184,6 +184,56 @@ mod linux {
         /// not reported, or not all of them.
         pub fn fallback(&self) -> Option<Duration> {
             (self.failed || self.watched.is_empty()).then_some(FALLBACK)
+        }
+    }
+
+    /// Notices when a file is written anew or replaced. Set up before the
+    /// sandbox, which may hide the file's folder afterwards.
+    #[derive(Debug)]
+    pub struct FileWatch {
+        inotify: OwnedFd,
+        name: std::ffi::OsString,
+    }
+
+    impl FileWatch {
+        pub fn new(file: &Path) -> std::io::Result<Self> {
+            let folder = file
+                .parent()
+                .filter(|folder| !folder.as_os_str().is_empty())
+                .unwrap_or_else(|| Path::new("."));
+            let name = file
+                .file_name()
+                .ok_or_else(|| std::io::Error::other(file.display().to_string()))?
+                .to_owned();
+            let inotify = inotify::init(CreateFlags::CLOEXEC)?;
+            inotify::add_watch(
+                &inotify,
+                folder,
+                WatchFlags::CLOSE_WRITE | WatchFlags::MOVED_TO,
+            )?;
+            Ok(Self { inotify, name })
+        }
+
+        /// Blocks until the file was written or replaced. If the system stops
+        /// reporting, it waits for ever rather than give a false alarm.
+        pub fn wait(self) {
+            use std::os::unix::ffi::OsStrExt;
+            loop {
+                let mut buffer = [MaybeUninit::uninit(); 4096];
+                let mut reader = inotify::Reader::new(&self.inotify, &mut buffer);
+                match reader.next() {
+                    Ok(event) => {
+                        let name = event.file_name().map(std::ffi::CStr::to_bytes);
+                        if name == Some(self.name.as_bytes()) {
+                            return;
+                        }
+                    }
+                    Err(rustix::io::Errno::INTR) => {}
+                    Err(_) => loop {
+                        std::thread::park();
+                    },
+                }
+            }
         }
     }
 

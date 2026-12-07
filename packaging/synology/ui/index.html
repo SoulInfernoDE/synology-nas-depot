@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Smart NAS Depot</title>
+  <link rel="icon" href="images/icon_32.png">
+  <link rel="stylesheet" href="app.css">
+  <script src="theme.js"></script>
+</head>
+<body>
+  <div class="shell">
+    <aside class="rail" aria-label="Smart NAS Depot">
+      <div class="brand">
+        <img src="images/icon_64.png" alt="" width="36" height="36">
+        <div class="brand-text">
+          <span class="brand-name">Smart NAS Depot</span>
+          <span class="brand-version" id="version"></span>
+        </div>
+      </div>
+      <nav class="nav" id="nav"></nav>
+      <div class="rail-foot">
+        <button type="button" class="theme" id="theme"></button>
+      </div>
+    </aside>
+    <main class="stage" id="stage" tabindex="-1">
+      <div class="loading" id="loading" aria-busy="true"><span class="dot"></span><span class="dot"></span><span class="dot"></span></div>
+    </main>
+  </div>
+  <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
+  <div class="veil" id="veil" hidden>
+    <div class="dialog" id="dialog" role="dialog" aria-modal="true" aria-labelledby="dialog-title"></div>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>

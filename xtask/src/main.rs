@@ -3,6 +3,8 @@
 mod archs;
 mod fmea;
 mod hygiene;
+#[cfg(unix)]
+mod preview;
 
 // The code that turns corpus files into packages belongs to the tests.
 #[allow(
@@ -32,8 +34,15 @@ fn main() -> ExitCode {
         ["archs", file] => archs::compare(Path::new(file)),
         ["languages"] => hygiene::languages(&root),
         ["private"] => hygiene::private(&root),
+        #[cfg(unix)]
+        ["ui-preview"] => preview::run(&root, 8099),
+        #[cfg(unix)]
+        ["ui-preview", port] => port
+            .parse()
+            .map_err(|_| "port".to_owned())
+            .and_then(|port| preview::run(&root, port)),
         _ => Err(
-            "usage: cargo xtask fmea [--write] | languages | private | corpus OUT | archs ARCHS.MK"
+            "usage: cargo xtask fmea [--write] | languages | private | corpus OUT | archs ARCHS.MK | ui-preview [PORT]"
                 .to_owned(),
         ),
     };
