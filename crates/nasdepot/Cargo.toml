@@ -46,7 +46,7 @@ unic-langid = "0.9.6"
 
 # Examines attestations, without network and with ring instead of its own library.
 [target.'cfg(unix)'.dependencies.sigstore-verify]
-version = "0.17.0"
+version = "0.18.0"
 default-features = false
 
 [target.'cfg(unix)'.dependencies.ring]
