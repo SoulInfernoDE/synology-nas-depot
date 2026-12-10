@@ -170,6 +170,7 @@ impl Wire {
     fn on(address: &str, to: &Db, manner: Manner, name: &str) -> Self {
         let made = rcgen::generate_simple_self_signed(vec![name.to_owned()]).unwrap();
         let key = PrivatePkcs8KeyDer::from(made.signing_key.serialize_der());
+        #[expect(deprecated, reason = "the program uses ring, so its tests do too")]
         let provider = Arc::new(rustls::crypto::ring::default_provider());
         let config = rustls::ServerConfig::builder_with_provider(provider)
             .with_safe_default_protocol_versions()

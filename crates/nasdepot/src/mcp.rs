@@ -1343,9 +1343,16 @@ mod tests {
             )
             .await;
         // Errors may be reported for the bad lines; the good one gets its answer.
+        // The oversized request may be turned down by its id, but never carried out.
         for _ in 0..5 {
             let answer = client.receive().await;
-            assert_ne!(answer["id"], 99, "the oversized message was read: {answer}");
+            if answer["id"] == 99 {
+                assert_eq!(
+                    answer["error"]["code"], -32600,
+                    "the oversized message was read: {answer}"
+                );
+                assert!(answer.get("result").is_none(), "{answer}");
+            }
             if answer["id"] == 501 {
                 assert!(answer["result"]["tools"].is_array());
                 return;

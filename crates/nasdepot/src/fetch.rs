@@ -292,6 +292,11 @@ pub fn check_authority(pem: &str) -> Result<(), String> {
 /// Certificates are always examined.
 pub(crate) fn tls(authority: Option<&str>) -> Result<rustls::ClientConfig, String> {
     let roots = roots(authority)?;
+    // ring has no post-quantum key exchange, which rustls 0.23.48 marks as
+    // deprecated. ring stays for now: it builds static for musl on amd64 and
+    // arm64 without a C toolchain and keeps the program small; aws-lc-rs is
+    // looked at separately.
+    #[expect(deprecated, reason = "ring kept on purpose, see above")]
     let provider = Arc::new(rustls::crypto::ring::default_provider());
     let config = rustls::ClientConfig::builder_with_provider(provider)
         .with_safe_default_protocol_versions()
