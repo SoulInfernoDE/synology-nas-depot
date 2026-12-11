@@ -12,12 +12,12 @@ mod common;
 #[path = "common/far.rs"]
 mod far;
 
+use aws_lc_rs::rand::SystemRandom;
+use aws_lc_rs::signature::{ECDSA_P256_SHA256_FIXED_SIGNING, EcdsaKeyPair, KeyPair};
 use base64::Engine as _;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
 use common::*;
 use far::*;
-use ring::rand::SystemRandom;
-use ring::signature::{ECDSA_P256_SHA256_FIXED_SIGNING, EcdsaKeyPair, KeyPair};
 use serde_json::{Value, json};
 use std::io::{Read, Write};
 use std::net::TcpStream;
@@ -40,7 +40,7 @@ impl Forge {
         let random = SystemRandom::new();
         let way = &ECDSA_P256_SHA256_FIXED_SIGNING;
         let key = EcdsaKeyPair::generate_pkcs8(way, &random).unwrap();
-        let key = EcdsaKeyPair::from_pkcs8(way, key.as_ref(), &random).unwrap();
+        let key = EcdsaKeyPair::from_pkcs8(way, key.as_ref()).unwrap();
         let this = Self {
             far: Far::new(),
             key,

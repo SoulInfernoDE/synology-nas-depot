@@ -38,8 +38,8 @@ do not need Smart NAS Depot; a read-only feed such as SPK Feed is enough.
 Where other package servers need PHP or Python, a web server and often a database
 server, Smart NAS Depot is one program:
 
-- **Written in Rust:** one static program of 16 MB for x86-64 and ARM64, nothing else
-  to install, no unsafe code of its own.
+- **Written in Rust:** one static program for x86-64 and ARM64 (19 MB on x86-64),
+  nothing else to install, no unsafe code of its own.
 - **Lean and fast:** with 300 packages of 1 MB it is ready after 1.7 s, after a restart
   with a data folder after 0.06 s, needs about 20 MB of memory for both of its
   processes, and answers Package Center with the whole list in less than a millisecond.

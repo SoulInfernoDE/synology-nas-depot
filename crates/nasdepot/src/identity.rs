@@ -4,10 +4,10 @@
 //! numbers of repository and owner, which nobody can take over by renaming, the
 //! file of the workflow and what it runs for.
 
+use aws_lc_rs::signature::{self, RsaPublicKeyComponents, UnparsedPublicKey};
 use base64::Engine as _;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
 use nasdepot_db::Identity;
-use ring::signature::{self, RsaPublicKeyComponents, UnparsedPublicKey};
 use serde_json::{Map, Value};
 
 use crate::t;
@@ -308,8 +308,10 @@ pub fn check(identity: &Identity) -> Result<(), String> {
 #[allow(clippy::similar_names, clippy::type_complexity)]
 mod tests {
     use super::*;
-    use ring::rand::SystemRandom;
-    use ring::signature::{ECDSA_P256_SHA256_FIXED_SIGNING, EcdsaKeyPair, Ed25519KeyPair, KeyPair};
+    use aws_lc_rs::rand::SystemRandom;
+    use aws_lc_rs::signature::{
+        ECDSA_P256_SHA256_FIXED_SIGNING, EcdsaKeyPair, Ed25519KeyPair, KeyPair,
+    };
     use serde_json::json;
 
     const NOW: i64 = 1_800_000_010;
@@ -348,7 +350,7 @@ mod tests {
             let random = SystemRandom::new();
             let way = &ECDSA_P256_SHA256_FIXED_SIGNING;
             let key = EcdsaKeyPair::generate_pkcs8(way, &random).unwrap();
-            Self(EcdsaKeyPair::from_pkcs8(way, key.as_ref(), &random).unwrap())
+            Self(EcdsaKeyPair::from_pkcs8(way, key.as_ref()).unwrap())
         }
 
         fn key(&self, name: &str) -> Value {
@@ -407,8 +409,8 @@ mod tests {
         let modulus = URL_SAFE_NO_PAD.decode(data["n"].as_str().unwrap()).unwrap();
         let head = URL_SAFE_NO_PAD.encode("{\"alg\":\"HS256\",\"kid\":\"one\"}");
         let signed = format!("{head}.{}", parts[1]);
-        let hmac = ring::hmac::Key::new(ring::hmac::HMAC_SHA256, &modulus);
-        let given = ring::hmac::sign(&hmac, signed.as_bytes());
+        let hmac = aws_lc_rs::hmac::Key::new(aws_lc_rs::hmac::HMAC_SHA256, &modulus);
+        let given = aws_lc_rs::hmac::sign(&hmac, signed.as_bytes());
         let forged = format!("{signed}.{}", URL_SAFE_NO_PAD.encode(given.as_ref()));
         assert!(says(&forged, &keys(std::slice::from_ref(&key))).is_none());
         for (field, value) in [

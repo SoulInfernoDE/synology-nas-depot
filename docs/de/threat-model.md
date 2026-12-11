@@ -51,6 +51,7 @@ den Ordner oder, als dessen Besitzer, in den Datenordner schreiben darf.
 | Manipulation | Jemand mit den Rechten von Smart NAS Depot leert eine Tabelle von MariaDB oder MySQL auf einmal, an ihren Regeln vorbei | Das Konto braucht kein Recht, Tabellen zu entfernen, und ohne dieses kann niemand eine leeren |
 | Manipulation | Eine andere Datenbank unter demselben Namen oder derselbe Ordner mit anderer Konfiguration | Der Ordner nennt seine Datenbank; sonst wird nichts geöffnet und nichts begonnen |
 | Überlastung | Die Datenbank ist nicht erreichbar | Angeboten wird das zuletzt Bekannte, mit Prüfsumme, auch nach einem Neustart |
+| Offenlegung | Verbindungen werden heute mitgeschnitten und später mit einem Quantencomputer entschlüsselt | TLS bietet zuerst den hybriden Post-Quanten-Schlüsselaustausch X25519MLKEM768 an |
 | Offenlegung | Das Fragen eines anderen Servers erreicht etwas im eigenen Netz | Nur öffentliche Adressen, sofern keine anderen genannt sind, geprüft nach dem Nachschlagen des Namens und bei jeder Weiterleitung |
 | Offenlegung | Zugriffstoken einer Quelle | Nur an den eigenen Server über geprüftes TLS, in einer eigenen Datei, in keinem Backup |
 | Vortäuschung | Gefälschter Webhook | Signatur mit einem Geheimnis je Quelle; der Inhalt wird nicht verwendet |

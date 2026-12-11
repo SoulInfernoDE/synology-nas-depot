@@ -97,8 +97,9 @@ to every other.
   socket activation without any network, and MCP over its socket, with admitted
   and refused users. This uncovered a real mistake: with `PrivateUsers=yes` the
   kernel reports all strangers as one user, and one of them was let in.
-- **The static amd64 program:** 16.5 MB in 0.10.1 (7.6 MB in 0.1, 9.8 MB with TLS from
-  0.5, more with the database clients). With 300 packages of 1 MB, with icons, the
+- **The static amd64 program:** 18.9 MB with aws-lc-rs instead of ring, with the same
+  memory when idle (16.5 MB in 0.10.1, 7.6 MB in 0.1, 9.8 MB with TLS from 0.5, more
+  with the database clients). With 300 packages of 1 MB, with icons, the
   server needs 10 MB of memory and the keeper 6.5 MB, 10 MB with a data folder. The
   first start takes 1.7 s (0.5: 4 s), because every package is read by a process of its
   own; a restart with a data folder takes 0.06 s. The whole list of 300 packages is

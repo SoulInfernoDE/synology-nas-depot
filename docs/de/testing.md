@@ -104,8 +104,9 @@ Art von Server zu jeder anderen.
   und abgewiesenen Benutzern. Dabei fiel ein echter Fehler auf: Mit
   `PrivateUsers=yes` meldet der Kernel alle Fremden als einen Benutzer, und einer
   von ihnen wurde eingelassen.
-- **Das statische amd64-Programm:** 16,5 MB in 0.10.1 (7,6 MB in 0.1, 9,8 MB mit TLS ab
-  0.5, mehr mit den Datenbank-Clients). Mit 300 Paketen zu 1 MB, mit Symbolen, braucht
+- **Das statische amd64-Programm:** 18,9 MB mit aws-lc-rs statt ring, mit gleichem
+  Speicher im Leerlauf (16,5 MB in 0.10.1, 7,6 MB in 0.1, 9,8 MB mit TLS ab 0.5, mehr
+  mit den Datenbank-Clients). Mit 300 Paketen zu 1 MB, mit Symbolen, braucht
   der Server 10 MB Speicher und der Keeper 6,5 MB, mit Datenordner 10 MB. Der erste
   Start dauert 1,7 s (0.5: 4 s), weil jedes Paket von einem eigenen Prozess gelesen
   wird; ein Neustart mit Datenordner dauert 0,06 s. Die ganze Liste mit 300 Paketen wird

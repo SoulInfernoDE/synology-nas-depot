@@ -292,12 +292,9 @@ pub fn check_authority(pem: &str) -> Result<(), String> {
 /// Certificates are always examined.
 pub(crate) fn tls(authority: Option<&str>) -> Result<rustls::ClientConfig, String> {
     let roots = roots(authority)?;
-    // ring has no post-quantum key exchange, which rustls 0.23.48 marks as
-    // deprecated. ring stays for now: it builds static for musl on amd64 and
-    // arm64 without a C toolchain and keeps the program small; aws-lc-rs is
-    // looked at separately.
-    #[expect(deprecated, reason = "ring kept on purpose, see above")]
-    let provider = Arc::new(rustls::crypto::ring::default_provider());
+    // aws-lc-rs offers the hybrid post-quantum key exchange X25519MLKEM768
+    // first and falls back to the classic groups for older servers.
+    let provider = Arc::new(rustls::crypto::aws_lc_rs::default_provider());
     let config = rustls::ClientConfig::builder_with_provider(provider)
         .with_safe_default_protocol_versions()
         .map_err(|error| error.to_string())?
@@ -579,6 +576,19 @@ async fn get(target: &Target, url: &str, max: u64, out: &mut UnixStream) -> Resu
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn the_post_quantum_key_exchange_is_offered_first() {
+        let config = tls(None).unwrap();
+        let groups: Vec<_> = config
+            .crypto_provider()
+            .kx_groups
+            .iter()
+            .map(|group| group.name())
+            .collect();
+        assert_eq!(groups[0], rustls::NamedGroup::X25519MLKEM768, "{groups:?}");
+        assert!(groups.contains(&rustls::NamedGroup::X25519), "{groups:?}");
+    }
 
     #[test]
     fn only_the_public_network_is_reachable() {

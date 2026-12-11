@@ -7,6 +7,11 @@ patch versions only bring corrections.
 
 ## Unreleased
 
+- Connections over TLS (to release sources and databases) offer the hybrid
+  post-quantum key exchange X25519MLKEM768 first, so what is recorded today cannot be
+  read later with a quantum computer; servers without it still get the classic groups.
+  aws-lc-rs replaces ring as the only crypto library, also for checking signatures.
+
 ## 0.11.0
 
 - Smart NAS Depot comes as a package for DSM 7 (x86_64 and aarch64) with an app of its

@@ -8,7 +8,7 @@ use std::path::Path;
 use std::process::{Command, ExitCode, Stdio};
 use std::time::Duration;
 
-use ring::signature::{self, UnparsedPublicKey, VerificationAlgorithm};
+use aws_lc_rs::signature::{self, UnparsedPublicKey, VerificationAlgorithm};
 use serde::{Deserialize, Serialize};
 use sigstore_verify::crypto::{
     CryptoProvider, Error as CryptoError, HashContext, Result as CryptoResult, SigningScheme,
@@ -63,11 +63,11 @@ enum Answer {
     Bad(String),
 }
 
-/// Verification with ring, which is in this program anyway.
+/// Verification with aws-lc-rs, which is in this program anyway.
 #[derive(Debug)]
-struct Ring;
+struct AwsLc;
 
-struct Digest(ring::digest::Context);
+struct Digest(aws_lc_rs::digest::Context);
 
 impl HashContext for Digest {
     fn update(&mut self, data: &[u8]) {
@@ -79,15 +79,15 @@ impl HashContext for Digest {
     }
 }
 
-impl CryptoProvider for Ring {
+impl CryptoProvider for AwsLc {
     fn hash(&self, algorithm: HashAlgorithm) -> CryptoResult<Box<dyn HashContext>> {
         let algorithm = match algorithm {
-            HashAlgorithm::Sha2256 => &ring::digest::SHA256,
-            HashAlgorithm::Sha2384 => &ring::digest::SHA384,
-            HashAlgorithm::Sha2512 => &ring::digest::SHA512,
+            HashAlgorithm::Sha2256 => &aws_lc_rs::digest::SHA256,
+            HashAlgorithm::Sha2384 => &aws_lc_rs::digest::SHA384,
+            HashAlgorithm::Sha2512 => &aws_lc_rs::digest::SHA512,
             other => return Err(CryptoError::UnsupportedAlgorithm(other.to_string())),
         };
-        Ok(Box::new(Digest(ring::digest::Context::new(algorithm))))
+        Ok(Box::new(Digest(aws_lc_rs::digest::Context::new(algorithm))))
     }
 
     fn verify_raw(
@@ -130,7 +130,7 @@ impl CryptoProvider for Ring {
 
 fn examine(question: &Question) -> Result<Claims, String> {
     // Whoever was first put the same one there.
-    let _ = install_default_provider(&Ring);
+    let _ = install_default_provider(&AwsLc);
     let bundle = Bundle::from_json(&question.bundle).map_err(|e| e.to_string())?;
     let SignatureContent::DsseEnvelope(envelope) = &bundle.content else {
         return Err("no DSSE envelope".into());

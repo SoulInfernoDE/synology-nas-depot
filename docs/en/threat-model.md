@@ -50,6 +50,7 @@ whoever may write to the folder or, as its owner, to the data folder.
 | Tampering | Somebody with the rights of Smart NAS Depot empties a table of MariaDB or MySQL at once, past its rules | The account needs no right to remove tables, and without it nobody can empty one |
 | Tampering | Another database under the same name, or the same folder with another configuration | The folder names its database; nothing is opened and nothing begun otherwise |
 | Denial of service | The database cannot be reached | What was known last is offered, with a checksum, also after a restart |
+| Information disclosure | Connections are recorded now and decrypted later with a quantum computer | TLS offers the hybrid post-quantum key exchange X25519MLKEM768 first |
 | Information disclosure | Asking another server reaches something in one's own network | Only public addresses unless others are named, checked after the name was looked up and for every redirect |
 | Information disclosure | Access token of a source | Only to its own server over verified TLS, in a file of its own, in no backup |
 | Spoofing | Forged webhook | Signature with a secret per source; the content is not used |
