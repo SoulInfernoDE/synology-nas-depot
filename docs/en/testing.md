@@ -2,7 +2,7 @@
 
 [Deutsch](../de/testing.md)
 
-State of version 0.11.0. Honest about the gaps, so that you can decide whether it
+State of version 0.11.1. Honest about the gaps, so that you can decide whether it
 is enough for you.
 
 ## Automatic tests
@@ -83,8 +83,15 @@ to every other.
   The app itself was clicked through in a browser with a stand-in for DSM's sign-in
   (`cargo xtask ui-preview`), in both languages, light and dark; not yet in a real DSM
   window. Found on the way: DSM keeps the input of a CGI program open after the body,
-  so reading to its end never finished; right after a sign-in DSM sometimes does not know
-  the session yet; kernel 4.4 of DSM 7.2 offers neither Landlock nor seccomp.
+  so reading to its end never finished; kernel 4.4 of DSM 7.2 offers neither Landlock nor
+  seccomp.
+- **The corrections of 0.11.1 on Virtual DSM 7.4.1 (x86_64),** each compared with 0.11.0:
+  25 of 80 sign-ins got a token with a dot, with which the app of 0.11.0 said signed out;
+  with 0.11.1 it works. Of 30 settings saved in a row, 22 took effect with 0.11.0 and all
+  30 with 0.11.1. For the link an icon in a private feed has one hour later, DSM gave its
+  shopping bag, although the server accepted the link; with 0.11.1 the links stay the same
+  and DSM gives the icon, also for an update of an installed package. Updating from 0.11.0
+  keeps settings, packages, feeds and keys, and links from older lists go on working.
 - **Beta versions and links with Package Center of Virtual DSM 7.4.1,** with 0.10.0 and
   0.10.1, the server on another machine and `public_url` set to a name that does not
   resolve. With 0.10.0 DSM filed the beta version under `beta_packages`, where the code

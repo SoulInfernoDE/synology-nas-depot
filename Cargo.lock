@@ -1154,7 +1154,7 @@ dependencies = [
 
 [[package]]
 name = "nasdepot"
-version = "0.11.0"
+version = "0.11.1"
 dependencies = [
  "aws-lc-rs",
  "axum",
@@ -1198,7 +1198,7 @@ dependencies = [
 
 [[package]]
 name = "nasdepot-db"
-version = "0.11.0"
+version = "0.11.1"
 dependencies = [
  "bytes",
  "flate2",
@@ -2104,7 +2104,7 @@ dependencies = [
 
 [[package]]
 name = "spk-format"
-version = "0.11.0"
+version = "0.11.1"
 dependencies = [
  "md-5",
  "proptest",

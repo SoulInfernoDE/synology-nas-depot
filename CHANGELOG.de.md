@@ -7,11 +7,15 @@ Patch-Versionen bringen nur Korrekturen.
 
 ## Unveröffentlicht
 
+## 0.11.1
+
 - Symbole von Paketen in privaten Feeds werden nicht mehr zur Einkaufstasche von DSM. DSM
   lädt ein Symbol nur, solange sein Link dem in der gespeicherten Liste gleicht, und die
   Links änderten sich mit ihrem Ende jede Stunde. Links von Symbolen bleiben jetzt gleich;
   sie öffnen nur das Symbol und enden mit dem Schlüssel. Feeds ohne Schlüssel waren nicht
   betroffen.
+- Die DSM-App hält angemeldete Administratoren nicht mehr für abgemeldet. Das geschah bei
+  etwa jeder dritten Anmeldung an DSM, immer wenn das Token der Sitzung einen Punkt enthielt.
 - In der DSM-App gespeicherte Einstellungen gelten immer. Manchmal übersah der Server, dass
   seine Datei ersetzt worden war, und lief bis zum nächsten Start mit den alten weiter.
 - Verbindungen über TLS (zu Release-Quellen und Datenbanken) bieten zuerst den

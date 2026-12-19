@@ -1064,6 +1064,16 @@ en = { failure = "Settings from the app stop the service", effect = "No device g
 de = { failure = "Einstellungen aus der App legen den Dienst lahm", effect = "Kein Gerät bekommt Pakete, bis jemand die Datei von Hand repariert", cause = "Eine Einstellung, die der Server ablehnt, eine halb geschriebene Datei, ein Server, der die Änderung nicht bemerkt", measure = "Geprüft wie vom Server, bevor sie geschrieben werden, auf einmal ersetzt; der Server endet mit 75 und das Paket startet ihn neu" }
 
 [[area.row]]
+id = "N6"
+since = "0.11.1"
+severity = 6
+before = { occurrence = 9, detection = 7 }
+after = { occurrence = 1, detection = 3 }
+tests = ["crates/nasdepot/src/dsm.rs::every_token_of_dsm_is_passed_on"]
+en = { failure = "The app says a signed-in administrator is signed out", effect = "The app cannot be used until the next sign-in to DSM", cause = "The check of the session's token refused dots, which about every third token of DSM has; taken for a session DSM did not know yet", measure = "Every visible character is accepted and encoded; whether the token is right is decided by DSM alone" }
+de = { failure = "Die App hält einen angemeldeten Administrator für abgemeldet", effect = "Die App ist bis zur nächsten Anmeldung an DSM nicht benutzbar", cause = "Die Prüfung des Tokens der Sitzung lehnte Punkte ab, die etwa jedes dritte Token von DSM enthält; gehalten für eine Sitzung, die DSM noch nicht kannte", measure = "Jedes sichtbare Zeichen wird angenommen und kodiert; ob das Token stimmt, entscheidet allein DSM" }
+
+[[area.row]]
 id = "N3"
 since = "0.11.0"
 severity = 6

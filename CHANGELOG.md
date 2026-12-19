@@ -7,10 +7,14 @@ patch versions only bring corrections.
 
 ## Unreleased
 
+## 0.11.1
+
 - Icons of packages in private feeds no longer turn into DSM's shopping bag. DSM loads an
   icon only while its link equals the one in the list it has stored, and the links
   changed every hour with their end. Links of icons now stay the same; they open only the
   icon and end with the key. Feeds without a key were not affected.
+- The DSM app no longer says that a signed-in administrator is signed out. That happened
+  with about every third sign-in to DSM, whenever the token of the session had a dot.
 - Settings saved in the DSM app always take effect. Sometimes the server missed that its
   file had been replaced, and went on with the old settings until the next start.
 - Connections over TLS (to release sources and databases) offer the hybrid

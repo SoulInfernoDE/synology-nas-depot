@@ -2,7 +2,7 @@
 
 [English](../en/testing.md)
 
-Stand von Version 0.11.0. Die Lücken stehen offen da, damit jeder entscheiden
+Stand von Version 0.11.1. Die Lücken stehen offen da, damit jeder entscheiden
 kann, ob es für den eigenen Zweck reicht.
 
 ## Automatische Tests
@@ -89,8 +89,15 @@ Art von Server zu jeder anderen.
   Stand-in für die Anmeldung von DSM durchgeklickt (`cargo xtask ui-preview`), in beiden
   Sprachen, hell und dunkel; noch nicht in einem echten DSM-Fenster. Unterwegs gefunden: DSM
   hält die Eingabe eines CGI-Programms nach dem Body offen, Lesen bis zu ihrem Ende endete
-  also nie; direkt nach einer Anmeldung kennt DSM die Sitzung manchmal noch nicht; Kernel 4.4
-  von DSM 7.2 bietet weder Landlock noch seccomp.
+  also nie; Kernel 4.4 von DSM 7.2 bietet weder Landlock noch seccomp.
+- **Die Korrekturen von 0.11.1 auf Virtual DSM 7.4.1 (x86_64),** jeweils im Vergleich mit
+  0.11.0: 25 von 80 Anmeldungen bekamen ein Token mit Punkt, mit dem die App von 0.11.0
+  „abgemeldet“ meldete; mit 0.11.1 funktioniert sie. Von 30 nacheinander gespeicherten
+  Einstellungen galten mit 0.11.0 nur 22, mit 0.11.1 alle 30. Für den Link, den ein Symbol
+  in einem privaten Feed eine Stunde später hat, gab DSM seine Einkaufstasche aus, obwohl
+  der Server den Link annahm; mit 0.11.1 bleiben die Links gleich, und DSM gibt das Symbol
+  aus, auch beim Update eines installierten Pakets. Das Aktualisieren von 0.11.0 behält
+  Einstellungen, Pakete, Feeds und Schlüssel, und Links aus älteren Listen gelten weiter.
 - **Betaversionen und Links mit dem Paket-Zentrum von Virtual DSM 7.4.1,** mit 0.10.0
   und 0.10.1, der Server auf einem anderen Rechner und `public_url` auf einen Namen, der
   nicht auflöst. Mit 0.10.0 legte DSM die Betaversion unter `beta_packages` ab, wo der

@@ -179,18 +179,13 @@ impl Session for DsmSession {
             .ok()
             .filter(|t| !t.is_empty())
             .or_else(syno_token)?;
-        if !token
-            .chars()
-            .all(|c| c.is_ascii_alphanumeric() || "-_".contains(c))
-        {
-            return None;
-        }
+        let query = token_query(&token)?;
         // DSM sometimes does not know a session yet right after the sign-in.
         for attempt in 0..3_u64 {
             if attempt > 0 {
                 std::thread::sleep(Duration::from_millis(150_u64.saturating_mul(attempt)));
             }
-            let Some(output) = dsm_program(AUTHENTICATE, &format!("SynoToken={token}")) else {
+            let Some(output) = dsm_program(AUTHENTICATE, &query) else {
                 continue;
             };
             let user = output.trim();
@@ -240,6 +235,25 @@ fn syno_token() -> Option<String> {
     let start = output.find('{')?;
     let value: Value = serde_json::from_str(output.get(start..)?).ok()?;
     value.get("SynoToken")?.as_str().map(str::to_owned)
+}
+
+/// The query that asks DSM about a token. Nobody but DSM knows what a token looks
+/// like (about every third one has a dot), so every character that could mean
+/// something else is encoded rather than refused.
+fn token_query(token: &str) -> Option<String> {
+    use std::fmt::Write as _;
+    if token.is_empty() || token.len() > 256 || !token.bytes().all(|b| b.is_ascii_graphic()) {
+        return None;
+    }
+    let mut query = "SynoToken=".to_owned();
+    for byte in token.bytes() {
+        if byte.is_ascii_alphanumeric() || b"-._~".contains(&byte) {
+            query.push(char::from(byte));
+        } else {
+            let _ = write!(query, "%{byte:02X}");
+        }
+    }
+    Some(query)
 }
 
 /// Runs a program of DSM with the request's cookies and nothing else.
@@ -1026,6 +1040,24 @@ mod tests {
 
     const GROUP: &str = "root:x:0:\nadministrators:x:101:admin,anna\nusers:x:100:bob\n";
     const PASSWD: &str = "root:x:0:0::/root:/bin/sh\nboss:x:1027:101::/var/services/homes/boss:/sbin/nologin\nbob:x:1028:100::/var/services/homes/bob:/sbin/nologin\n";
+
+    #[test]
+    fn every_token_of_dsm_is_passed_on() {
+        let query = |token: &str| token_query(token);
+        // Made up, with everything that was seen in tokens of DSM 7.4.1.
+        assert_eq!(
+            query("ab.CD9-x_Y.z").as_deref(),
+            Some("SynoToken=ab.CD9-x_Y.z")
+        );
+        // Nothing becomes another parameter.
+        assert_eq!(
+            query("a&user=b%41+/=?#").as_deref(),
+            Some("SynoToken=a%26user%3Db%2541%2B%2F%3D%3F%23")
+        );
+        for bad in ["", "a b", "a\nb", "ä", &"a".repeat(257)] {
+            assert!(query(bad).is_none(), "{bad}");
+        }
+    }
 
     #[test]
     fn only_administrators_are_administrators() {
