@@ -1059,7 +1059,7 @@ since = "0.11.0"
 severity = 7
 before = { occurrence = 5, detection = 5 }
 after = { occurrence = 1, detection = 2 }
-tests = ["crates/nasdepot/src/dsm.rs::settings_become_a_file_the_server_accepts", "crates/nasdepot/tests/dsm.rs::settings_that_would_not_work_are_not_written", "crates/nasdepot/tests/dsm.rs::saved_settings_start_the_server_again"]
+tests = ["crates/nasdepot/src/dsm.rs::settings_become_a_file_the_server_accepts", "crates/nasdepot/tests/dsm.rs::settings_that_would_not_work_are_not_written", "crates/nasdepot/tests/dsm.rs::saved_settings_start_the_server_again", "crates/nasdepot/src/watch.rs::a_replaced_file_is_noticed_after_other_events"]
 en = { failure = "Settings from the app stop the service", effect = "No device gets packages until somebody repairs the file by hand", cause = "A setting the server refuses, a half written file, a server that does not see the change", measure = "Checked like the server checks them before they are written, replaced at once; the server stops with 75 and the package starts it again" }
 de = { failure = "Einstellungen aus der App legen den Dienst lahm", effect = "Kein Gerät bekommt Pakete, bis jemand die Datei von Hand repariert", cause = "Eine Einstellung, die der Server ablehnt, eine halb geschriebene Datei, ein Server, der die Änderung nicht bemerkt", measure = "Geprüft wie vom Server, bevor sie geschrieben werden, auf einmal ersetzt; der Server endet mit 75 und das Paket startet ihn neu" }
 

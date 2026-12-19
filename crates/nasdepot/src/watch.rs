@@ -218,9 +218,11 @@ mod linux {
         /// reporting, it waits for ever rather than give a false alarm.
         pub fn wait(self) {
             use std::os::unix::ffi::OsStrExt;
+            // One reader for all of it: the system reports several events at once,
+            // and the reader holds those that were not looked at yet.
+            let mut buffer = [MaybeUninit::uninit(); 4096];
+            let mut reader = inotify::Reader::new(&self.inotify, &mut buffer);
             loop {
-                let mut buffer = [MaybeUninit::uninit(); 4096];
-                let mut reader = inotify::Reader::new(&self.inotify, &mut buffer);
                 match reader.next() {
                     Ok(event) => {
                         let name = event.file_name().map(std::ffi::CStr::to_bytes);
@@ -338,6 +340,25 @@ mod linux {
             tokio::time::timeout(Duration::from_secs(3), watcher.changed())
                 .await
                 .is_ok()
+        }
+
+        /// Saving writes a file next to it and renames that. Both are reported at
+        /// once if nobody was waiting yet.
+        #[test]
+        fn a_replaced_file_is_noticed_after_other_events() {
+            let dir = tempfile::tempdir().unwrap();
+            let file = dir.path().join("nasdepot.toml");
+            std::fs::write(&file, "1").unwrap();
+            let watch = FileWatch::new(&file).unwrap();
+            let new = dir.path().join("nasdepot.toml.new");
+            std::fs::write(&new, "2").unwrap();
+            std::fs::rename(&new, &file).unwrap();
+            let (done, noticed) = std::sync::mpsc::channel();
+            std::thread::spawn(move || {
+                watch.wait();
+                let _ = done.send(());
+            });
+            assert_eq!(noticed.recv_timeout(Duration::from_secs(10)), Ok(()));
         }
 
         #[tokio::test]

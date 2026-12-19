@@ -741,7 +741,8 @@ fn main() -> ExitCode {
         Some(("explain", args)) => explain(args.get_one::<String>("code").map(String::as_str)),
         Some(("preview", args)) => preview_folder(args),
         Some(("serve", args)) => {
-            config(args).and_then(|config| serve(&config, config_watch(args)?))
+            // Watched before it is read, so that no change in between is missed.
+            config_watch(args).and_then(|watch| serve(&config(args)?, watch))
         }
         #[cfg(unix)]
         Some(("dsm-api", args)) => {

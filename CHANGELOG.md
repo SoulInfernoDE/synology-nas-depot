@@ -11,6 +11,8 @@ patch versions only bring corrections.
   icon only while its link equals the one in the list it has stored, and the links
   changed every hour with their end. Links of icons now stay the same; they open only the
   icon and end with the key. Feeds without a key were not affected.
+- Settings saved in the DSM app always take effect. Sometimes the server missed that its
+  file had been replaced, and went on with the old settings until the next start.
 - Connections over TLS (to release sources and databases) offer the hybrid
   post-quantum key exchange X25519MLKEM768 first, so what is recorded today cannot be
   read later with a quantum computer; servers without it still get the classic groups.

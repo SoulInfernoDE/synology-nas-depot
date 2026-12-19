@@ -12,6 +12,8 @@ Patch-Versionen bringen nur Korrekturen.
   Links änderten sich mit ihrem Ende jede Stunde. Links von Symbolen bleiben jetzt gleich;
   sie öffnen nur das Symbol und enden mit dem Schlüssel. Feeds ohne Schlüssel waren nicht
   betroffen.
+- In der DSM-App gespeicherte Einstellungen gelten immer. Manchmal übersah der Server, dass
+  seine Datei ersetzt worden war, und lief bis zum nächsten Start mit den alten weiter.
 - Verbindungen über TLS (zu Release-Quellen und Datenbanken) bieten zuerst den
   hybriden Post-Quanten-Schlüsselaustausch X25519MLKEM768 an, damit heute Mitgeschnittenes
   nicht später mit einem Quantencomputer lesbar wird; Server ohne ihn bekommen weiter die
