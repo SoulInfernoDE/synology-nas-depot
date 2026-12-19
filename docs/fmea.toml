@@ -385,6 +385,16 @@ tests = ["crates/nasdepot/tests/feeds.rs::links_lead_back_the_way_the_device_cam
 en = { failure = "Links lead to an address the device cannot reach", effect = "Installing and updating fail (4501) on the NAS itself or at home", cause = "Every list links to public_url, whose name does not resolve where the device asked", measure = "public_url only for requests through a proxy or for its host, else the host that was asked for; documented that a proxy passes on Host or X-Forwarded-For" }
 de = { failure = "Links führen zu einer Adresse, die das Gerät nicht erreicht", effect = "Installieren und Aktualisieren scheitern (4501) auf der NAS selbst oder im Heimnetz", cause = "Jede Liste verweist auf public_url, deren Name dort, wo das Gerät fragte, nicht auflöst", measure = "public_url nur für Anfragen über einen Proxy oder nach ihrem Host, sonst der Host, nach dem gefragt wurde; dokumentiert, dass ein Proxy Host oder X-Forwarded-For weitergibt" }
 
+[[area.row]]
+id = "F24"
+since = "0.11.1"
+severity = 3
+before = { occurrence = 9, detection = 7 }
+after = { occurrence = 1, detection = 3 }
+tests = ["crates/nasdepot/src/view.rs::the_link_of_an_icon_stays_the_same_and_opens_nothing_else", "crates/nasdepot/src/feed.rs::renders_what_package_center_reads", "crates/nasdepot/tests/feeds.rs::links_of_icons_have_no_end_and_open_only_icons"]
+en = { failure = "Package Center shows a shopping bag instead of the icon of a private package", effect = "Packages are hard to recognize and look broken", cause = "DSM loads an icon only while its link equals the one in its stored list, and signed links changed every hour with their end", measure = "Links of icons are signed without an end and stay the same; their signature opens only the icon and ends with the key" }
+de = { failure = "Das Paket-Zentrum zeigt statt des Symbols eines privaten Pakets eine Einkaufstasche", effect = "Pakete sind schlecht zu erkennen und wirken defekt", cause = "DSM lädt ein Symbol nur, solange sein Link dem in der gespeicherten Liste gleicht, und signierte Links änderten sich mit ihrem Ende jede Stunde", measure = "Links von Symbolen sind ohne Ende signiert und bleiben gleich; ihre Signatur öffnet nur das Symbol und endet mit dem Schlüssel" }
+
 [[area]]
 en = "Database"
 de = "Datenbank"

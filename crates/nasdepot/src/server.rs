@@ -959,14 +959,18 @@ fn opened(
     Ok((key, view, address))
 }
 
-/// Whether a request may have a package: everybody may have what is public, and
-/// the rest takes a link that was made for it.
+/// Finds the key a link was made for.
+type Check = for<'a> fn(&'a view::Feeds, &Link, &str, IpAddr) -> Option<&'a Key>;
+
+/// Whether a request may have a package or its icon: everybody may have what is
+/// public, and the rest takes a link that was made for it, which `check` examines.
 fn may_have(
     app: &App,
     published: &Published,
     package: &catalog::Package,
     uri: &Uri,
     ip: IpAddr,
+    check: Check,
 ) -> bool {
     let feeds = &published.catalog.feeds;
     let shown = |view: &View| published.catalog.shows(package, view);
@@ -974,7 +978,7 @@ fn may_have(
         return true;
     }
     let link = Query::<Link>::try_from_uri(uri).map_or_default(|query| query.0);
-    let key = view::check_link(feeds, &link, &package.spk.sha256, ip);
+    let key = check(feeds, &link, &package.spk.sha256, ip);
     key.is_some_and(|key| {
         shown(&View {
             feed: Some(key.feed.clone()),
@@ -1016,7 +1020,7 @@ fn list(app: &App, asked: &Asked, view: &View, key: Option<&Key>, address: &str)
         view: view.clone(),
         key: key.map(|key| (key.hash.clone(), end)),
     };
-    let sign = |sha256: &str| key.map_or_default(|key| view::sign(key, sha256, end));
+    let sign = |sha256: &str| view::Proofs::new(key, sha256, end);
     let key = (device, base, Some(audience));
     let cached = published
         .answers
@@ -1034,8 +1038,8 @@ fn list(app: &App, asked: &Asked, view: &View, key: Option<&Key>, address: &str)
             .into_iter()
             .map(|package| {
                 let counts = totals.get(package.spk.package()).copied();
-                let proof = sign(&package.spk.sha256);
-                feed::render(package, device, base, &proof, counts.unwrap_or_default())
+                let proofs = sign(&package.spk.sha256);
+                feed::render(package, device, base, &proofs, counts.unwrap_or_default())
             })
             .collect();
         let answer = Bytes::from(serde_json::json!({ "packages": packages }).to_string());
@@ -1077,7 +1081,8 @@ async fn download(
     }
     let published = app.published();
     let package = published.catalog.by_sha256(&sha256).cloned();
-    let package = package.filter(|package| may_have(&app, &published, package, &uri, ip));
+    let package =
+        package.filter(|package| may_have(&app, &published, package, &uri, ip, view::check_link));
     let Some(package) = package else {
         return not_found();
     };
@@ -1152,7 +1157,7 @@ async fn icon(
     let icon = published
         .catalog
         .by_sha256(&sha256)
-        .filter(|package| may_have(&app, &published, package, &uri, ip))
+        .filter(|package| may_have(&app, &published, package, &uri, ip, view::check_icon))
         .and_then(|package| match file.as_str() {
             "64.png" => package.spk.icon.as_ref(),
             "256.png" => package.spk.icon_256.as_ref(),

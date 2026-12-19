@@ -78,6 +78,12 @@ verwendet.
   wiederverwendet, sofern keine neue verlangt wird: nach 12 Minuten noch, nach 31 nicht
   mehr. Links müssen also eine Zeit lang funktionieren, auch nach einem Neustart des
   Servers.
+- **Symbole** lädt das Paket-Zentrum nicht selbst. Es fragt auf der NAS
+  `SYNO.Core.Package.Thumb.Server` `get` mit Name, Version und Link, und DSM holt das Bild
+  nur, wenn der Link dem in der gespeicherten Liste gleicht. Sonst antwortet DSM mit einer
+  eigenen Einkaufstasche, ohne den Server zu fragen. Das gilt für nicht installierte
+  Pakete und für installierte, zu denen es ein Update gibt. Links von Symbolen müssen also
+  von einer Liste zur nächsten gleich bleiben. DSM behält Bilder nach Name und Version.
 - **Ein Link, der nicht funktioniert,** beendet die Installation mit dem Fehler 4501.
   Das Paket-Zentrum auf der NAS selbst fragt zum Beispiel `http://127.0.0.1:5080/`, und
   im Heimnetz löst ein Name aus dem Internet oft nicht auf. Links führen deshalb auf dem

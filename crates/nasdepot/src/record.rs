@@ -190,6 +190,7 @@ mod tests {
     use crate::catalog::tests::{info, write};
     use crate::config::LimitsConfig;
     use crate::feed;
+    use crate::view::Proofs;
     use spk_format::Device;
 
     fn outcome(text: &str) -> (Outcome, std::path::PathBuf, tempfile::TempDir, Stamp) {
@@ -216,8 +217,15 @@ mod tests {
             unique: None,
             beta: true,
         };
-        let answer =
-            |p: &Package| feed::render(p, &device, "https://packages.example.com", "", (0, 0));
+        let answer = |p: &Package| {
+            feed::render(
+                p,
+                &device,
+                "https://packages.example.com",
+                &Proofs::default(),
+                (0, 0),
+            )
+        };
         assert_eq!(answer(&a), answer(&b));
         assert_eq!(a.spk.icon, b.spk.icon);
         assert!(b.spk.icon.is_some());

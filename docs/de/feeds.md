@@ -73,7 +73,9 @@ deshalb abgelehnt, sofern nicht `--make-public` dabeisteht.
   tragen stattdessen eine Signatur. Sie gilt für ein Paket und mindestens 24 Stunden, und
   nicht länger als der Schlüssel: Wer ihn widerruft, beendet die Links sofort. Ein
   Neustart tut das nicht, denn DSM behält Listen eine Zeit lang und benutzt die Links
-  darin.
+  darin. Die Signatur eines Symbols hat kein eigenes Ende, denn DSM zeigt ein Symbol nur,
+  solange sein Link gleich bleibt; sie öffnet nur das Symbol und endet ebenfalls mit dem
+  Schlüssel.
 - **Raten ist aussichtslos:** 256 zufällige Bits, zehn Fehlversuche je Minute und Adresse,
   und eine Antwort, die aussieht wie jede falsche Adresse. Ein guter Schlüssel wird nie
   wegen falscher Schlüssel anderer abgewiesen.

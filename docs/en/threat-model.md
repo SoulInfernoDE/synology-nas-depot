@@ -38,7 +38,7 @@ whoever may write to the folder or, as its owner, to the data folder.
 | Spoofing | Stolen or guessed token | 256 random bits, hash only, rights per package, expiry, networks, limits for attempts; whoever uploads cannot release |
 | Tampering | Something else is released than what was examined | Decisions name the content, which is hashed again before the release |
 | Elevation of privilege | Upload under the name of a foreign package | Names only from whoever runs the server, names of Synology refused |
-| Information disclosure | Private packages in a list, a link, an icon or the page for browsers | Feed and channel are checked for each of them; links are signed and bound to package, key, network and time |
+| Information disclosure | Private packages in a list, a link, an icon or the page for browsers | Feed and channel are checked for each of them; links are signed and bound to package, key, network and time; those of icons have no end of their own, but open only the icon and end with the key |
 | Information disclosure | Key of a private feed in a log | Nothing logs addresses; links do not contain it; keys can be revoked one by one |
 | Spoofing | Forged statement of a CI, or one for somebody else | Issuer, recipient, numbers of repository and owner, workflow, ref and environment are compared; only asymmetric keys from the named server; it may upload and nothing else |
 | Spoofing | Forged or foreign attestation | Examined completely in a process without rights, compared with an identity; the database refuses releases without one where it is required |

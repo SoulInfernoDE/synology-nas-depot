@@ -39,7 +39,7 @@ den Ordner oder, als dessen Besitzer, in den Datenordner schreiben darf.
 | Vortäuschung | Gestohlener oder erratener Token | 256 zufällige Bits, nur Hash, Rechte je Paket, Ablauf, Netze, Grenzen für Versuche; wer hochlädt, kann nicht freigeben |
 | Manipulation | Freigegeben wird etwas anderes als das Geprüfte | Entscheidungen nennen den Inhalt, dessen Prüfsumme vor der Freigabe neu berechnet wird |
 | Rechteausweitung | Upload unter dem Namen eines fremden Pakets | Namen nur vom Betreiber, Namen von Synology werden abgelehnt |
-| Offenlegung | Private Pakete in einer Liste, einem Link, einem Symbol oder der Seite für Browser | Feed und Kanal werden für jedes davon geprüft; Links sind signiert und an Paket, Schlüssel, Netz und Zeit gebunden |
+| Offenlegung | Private Pakete in einer Liste, einem Link, einem Symbol oder der Seite für Browser | Feed und Kanal werden für jedes davon geprüft; Links sind signiert und an Paket, Schlüssel, Netz und Zeit gebunden; die von Symbolen haben kein eigenes Ende, öffnen aber nur das Symbol und enden mit dem Schlüssel |
 | Offenlegung | Schlüssel eines privaten Feeds in einem Log | Nichts protokolliert Adressen; Links enthalten ihn nicht; Schlüssel sind einzeln widerrufbar |
 | Vortäuschung | Gefälschte Aussage einer CI oder eine für jemand anderen | Aussteller, Empfänger, Nummern von Repository und Besitzer, Workflow, Ref und Umgebung werden verglichen; nur asymmetrische Schlüssel vom genannten Server; sie darf hochladen und sonst nichts |
 | Vortäuschung | Gefälschte oder fremde Attestierung | Vollständig geprüft in einem Prozess ohne Rechte, mit einer Identität verglichen; die Datenbank lehnt Veröffentlichungen ohne sie ab, wo sie gefordert ist |

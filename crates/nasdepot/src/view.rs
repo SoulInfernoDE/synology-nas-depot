@@ -113,6 +113,53 @@ pub fn sign(key: &Key, sha256: &str, end: i64) -> String {
     format!("?k={id}&e={end}&s={}", signature.unwrap_or_default())
 }
 
+/// What signs the link of an icon. It names no end, and its text begins
+/// differently, so it never opens a download.
+fn icon_mac(key: &Key, sha256: &str) -> Option<Hmac<Sha256>> {
+    let mut mac = Hmac::<Sha256>::new_from_slice(key.hash.as_bytes()).ok()?;
+    let id = short(key);
+    mac.update(format!("nasdepot-icon-1\n{id}\n{sha256}").as_bytes());
+    Some(mac)
+}
+
+/// What has to be appended to the link of an icon of a private package. It stays
+/// the same as long as the key: DSM loads an icon only while its link equals the
+/// one in the list it has stored, and shows its own picture otherwise.
+pub fn sign_icon(key: &Key, sha256: &str) -> String {
+    let id = short(key);
+    let signature = icon_mac(key, sha256).map(|mac| hex(&mac.finalize().into_bytes()));
+    format!("?k={id}&s={}", signature.unwrap_or_default())
+}
+
+/// What is appended to the links of one package; nothing if it is public.
+#[derive(Debug, Default)]
+pub struct Proofs {
+    pub download: String,
+    pub icon: String,
+}
+
+impl Proofs {
+    pub fn new(key: Option<&Key>, sha256: &str, end: i64) -> Self {
+        key.map_or_default(|key| Self {
+            download: sign(key, sha256, end),
+            icon: sign_icon(key, sha256),
+        })
+    }
+}
+
+/// The key the link of an icon was made for, if that key still works. Links with
+/// an end, as they were made up to 0.11.0, work until then.
+pub fn check_icon<'a>(feeds: &'a Feeds, link: &Link, sha256: &str, ip: IpAddr) -> Option<&'a Key> {
+    if link.e.is_some() {
+        return check_link(feeds, link, sha256, ip);
+    }
+    let given = unhex(link.s.as_deref()?)?;
+    let key = feeds.by_id(link.k.as_deref()?, ip)?;
+    // Compares in constant time.
+    icon_mac(key, sha256)?.verify_slice(&given).ok()?;
+    Some(key)
+}
+
 /// The key a link was made for, if it still works. A key that was revoked since
 /// takes its links with it.
 pub fn check_link<'a>(feeds: &'a Feeds, link: &Link, sha256: &str, ip: IpAddr) -> Option<&'a Key> {
@@ -255,6 +302,59 @@ mod tests {
         assert!(!good(&Feeds::default(), &text, &sha));
         assert!(unhex(&"+1".repeat(32)).is_none());
         assert!(unhex(&"ä".repeat(32)).is_none());
+    }
+
+    #[test]
+    fn the_link_of_an_icon_stays_the_same_and_opens_nothing_else() {
+        let (feeds, secret, key) = feeds();
+        let ip = "192.0.2.1".parse().unwrap();
+        let sha = "ab".repeat(32);
+        let end = link_end(now());
+        let parse = |text: &str| -> Link {
+            serde_urlencoded::from_str(text.trim_start_matches('?')).unwrap()
+        };
+        let icon = |feeds: &Feeds, text: &str, sha: &str| {
+            check_icon(feeds, &parse(text), sha, ip).is_some()
+        };
+        let download = |text: &str| check_link(&feeds, &parse(text), &sha, ip).is_some();
+        let early = Proofs::new(Some(&key), &sha, end);
+        let late = Proofs::new(Some(&key), &sha, end + ROUND);
+        assert_eq!(early.icon, late.icon);
+        assert_ne!(early.download, late.download);
+        let text = early.icon;
+        assert!(!text.contains(&key.hash) && !text.contains(secret.reveal()));
+        assert!(icon(&feeds, &text, &sha));
+        assert!(icon(&feeds, &format!("{text}&unique=x"), &sha));
+        assert!(!icon(&feeds, &text, &"cd".repeat(32)));
+        // It opens no download, not even with an end added.
+        assert!(!download(&text));
+        assert!(!download(&format!("{text}&e={end}")));
+        // Links of earlier versions have an end, and it counts.
+        assert!(icon(&feeds, &early.download, &sha));
+        assert!(!icon(&feeds, &sign(&key, &sha, now()), &sha));
+        let endless = early.download.replace(&format!("&e={end}"), "");
+        assert!(!icon(&feeds, &endless, &sha));
+        for bad in ["", "?k=&s=", &text[..text.len() - 2]] {
+            assert!(!icon(&feeds, bad, &sha), "{bad}");
+        }
+        // The key ends it: revoked, expired, from elsewhere or gone.
+        let with = |key: Key| Feeds::new(Vec::new(), vec![key]);
+        let revoked = Key {
+            revoked: true,
+            ..key.clone()
+        };
+        assert!(!icon(&with(revoked), &text, &sha));
+        let expired = Key {
+            expires: Some(now() - 1),
+            ..key.clone()
+        };
+        assert!(!icon(&with(expired), &text, &sha));
+        let away = Key {
+            networks: vec!["198.51.100.0/24".into()],
+            ..key
+        };
+        assert!(!icon(&with(away), &text, &sha));
+        assert!(!icon(&Feeds::default(), &text, &sha));
     }
 
     /// Vector 2 of RFC 4231, so that the building block is the right one.

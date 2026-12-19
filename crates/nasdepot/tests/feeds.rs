@@ -281,6 +281,36 @@ fn prepared_answers_belong_to_one_audience() {
     assert_eq!(status(&server, &of_a[0]), 200);
 }
 
+/// Package Center shows an icon only while its link is the one DSM has stored.
+#[test]
+fn links_of_icons_have_no_end_and_open_only_icons() {
+    let place = Place::new();
+    place.add("secret", "1.0-1", &[]);
+    place.good(&["feed", "create", "team"]);
+    place.good(&["feed", "add", "team", "secret"]);
+    let key = place.key("team", "nas", &[]);
+    let server = place.serve("");
+    let all = links(&server, &key);
+    let (package, icons) = all.split_first().unwrap();
+    assert!(
+        package.starts_with("/dl/") && package.contains("&e="),
+        "{package}"
+    );
+    assert_eq!(icons.len(), 4, "{icons:?}");
+    let (file, download) = package.split_once('?').unwrap();
+    for icon in icons {
+        assert!(icon.starts_with("/icon/") && !icon.contains("e="), "{icon}");
+        assert_eq!(status(&server, icon), 200, "{icon}");
+        let (picture, proof) = icon.split_once('?').unwrap();
+        assert_eq!(status(&server, picture), 404);
+        assert_eq!(status(&server, &format!("{file}?{proof}")), 404);
+        // As in lists that were made by 0.11.0 and before.
+        assert_eq!(status(&server, &format!("{picture}?{download}")), 200);
+    }
+    place.good(&["feed", "revoke", "team", "nas"]);
+    wait_for("revoked", || status(&server, &icons[0]) == 404);
+}
+
 #[test]
 fn a_revoked_key_takes_its_links_with_it() {
     let place = Place::new();

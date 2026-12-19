@@ -69,7 +69,9 @@ unless you add `--make-public`.
 - **The key is only in the address of the list.** Links to packages and icons carry a
   signature instead. It is valid for one package and at least 24 hours, and not longer
   than the key: whoever revokes it ends the links at once. A restart does not, because
-  DSM keeps lists for a while and uses the links in them.
+  DSM keeps lists for a while and uses the links in them. The signature of an icon has
+  no end of its own, because DSM shows an icon only while its link stays the same; it
+  opens nothing but the icon and ends with the key as well.
 - **Guessing is hopeless:** 256 random bits, ten wrong attempts per minute and address,
   and an answer that looks like any wrong address. A good key is never refused because of
   somebody else's wrong ones.

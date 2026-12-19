@@ -10,7 +10,7 @@ Priority is *high* if S ≥ 9 and (O ≥ 3 or D ≥ 5), or if RPN ≥ 125; *medi
 
 **All ratings are estimates.** They order the work and prove nothing. They are reviewed before every minor version and after every incident.
 
-Without measures high / medium / low: 100 / 9 / 0. With measures: 0 / 6 / 103.
+Without measures high / medium / low: 101 / 9 / 0. With measures: 0 / 6 / 104.
 
 ## Upload
 
@@ -63,6 +63,7 @@ Without measures high / medium / low: 100 / 9 / 0. With measures: 0 / 6 / 103.
 | F21 | Metrics can be read by strangers or name packages and clients → Information for attackers, breach of privacy | On the same address as the feed, labels with names | 7 | 5·6 | **210** high | An address of their own, off by default, only this machine and named networks, no names in them | `metrics_are_on_an_address_of_their_own_and_name_nobody`, `metrics_are_only_for_the_named_networks`, `numbers_take_a_decision` | 0.6.0 | 1·2 | **14** low |
 | F22 | A beta version is announced but cannot be installed → Devices with beta updates are stuck on the old version, the package is missing under Community | DSM files entries of other sources with "beta": true where Package Center does not look; tests went through the interfaces and not the user interface | 7 | 6·7 | **294** high | The list never says beta; only devices that ask for beta versions get them | `beta_versions_go_to_beta_devices_without_saying_so`, `renders_what_package_center_reads` | 0.10.1 | 1·3 | **21** low |
 | F23 | Links lead to an address the device cannot reach → Installing and updating fail (4501) on the NAS itself or at home | Every list links to public_url, whose name does not resolve where the device asked | 7 | 5·6 | **210** high | public_url only for requests through a proxy or for its host, else the host that was asked for; documented that a proxy passes on Host or X-Forwarded-For | `links_lead_back_the_way_the_device_came`, `links_lead_back_the_way_the_device_came`, `every_link_on_every_page_works` | 0.10.1 | 2·3 | **42** low |
+| F24 | Package Center shows a shopping bag instead of the icon of a private package → Packages are hard to recognize and look broken | DSM loads an icon only while its link equals the one in its stored list, and signed links changed every hour with their end | 3 | 9·7 | **189** high | Links of icons are signed without an end and stay the same; their signature opens only the icon and ends with the key | `the_link_of_an_icon_stays_the_same_and_opens_nothing_else`, `renders_what_package_center_reads`, `links_of_icons_have_no_end_and_open_only_icons` | 0.11.1 | 1·3 | **9** low |
 
 ## Database
 

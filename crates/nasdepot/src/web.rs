@@ -10,7 +10,7 @@ use std::sync::Arc;
 use spk_format::{Severity, cmp_versions, printable, printable_to};
 
 use crate::catalog::{Catalog, Package};
-use crate::view::{self, View};
+use crate::view::{Proofs, View};
 use crate::{backup, feed, i18n};
 use nasdepot_db::{Channel, Key};
 
@@ -162,10 +162,12 @@ impl Place<'_> {
         }
     }
 
-    fn proof(&self, package: &Package) -> String {
-        let key = self.key;
-        let proof = key.map(|key| view::sign(key, &package.spk.sha256, self.end));
-        escape(&proof.unwrap_or_default())
+    fn proofs(&self, package: &Package) -> Proofs {
+        let proofs = Proofs::new(self.key, &package.spk.sha256, self.end);
+        Proofs {
+            download: escape(&proofs.download),
+            icon: escape(&proofs.icon),
+        }
     }
 
     /// Keeps the language a visitor chose.
@@ -192,7 +194,7 @@ impl Place<'_> {
             "<img class=\"icon\" src=\"{}/icon/{}/64.png{}\" width=\"{}\" height=\"{}\" alt=\"\" loading=\"lazy\">",
             self.base(),
             package.spk.sha256,
-            self.proof(package),
+            self.proofs(package).icon,
             icon.width.min(64),
             icon.height.min(64),
         )
@@ -542,7 +544,7 @@ fn release(body: &mut String, place: &Place<'_>, catalog: &Catalog, package: &Pa
         place.base(),
         spk.sha256,
         feed::safe_name(spk),
-        place.proof(package),
+        place.proofs(package).download,
         place.tr("web-download"),
     );
 }

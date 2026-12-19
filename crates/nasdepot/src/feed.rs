@@ -4,16 +4,17 @@ use serde_json::{Map, Value, json};
 use spk_format::{Device, Spk};
 
 use crate::catalog::Package;
+use crate::view::Proofs;
 
 /// One package as Package Center reads it. `base` is the public address.
-/// `proof` is appended to every link.
+/// `proofs` are appended to the links.
 ///
 /// `counts` are all downloads and those of the last time; zero if they are not shown.
 pub fn render(
     package: &Package,
     device: &Device,
     base: &str,
-    proof: &str,
+    proofs: &Proofs,
     counts: (u64, u64),
 ) -> Value {
     let spk = &package.spk;
@@ -22,7 +23,7 @@ pub fn render(
     let license = spk.has("LICENSE");
     let quick_install = !license && !spk.has_wizard("install");
     let quick_upgrade = !license && !spk.has_wizard("upgrade");
-    let icon = |size: &str| format!("{base}/icon/{}/{size}.png{proof}", spk.sha256);
+    let icon = |size: &str| format!("{base}/icon/{}/{size}.png{}", spk.sha256, proofs.icon);
     let icons: Vec<String> = [(&spk.icon, "64"), (&spk.icon_256, "256")]
         .into_iter()
         .filter(|(present, _)| present.is_some())
@@ -51,7 +52,10 @@ pub fn render(
     set("price", json!(0));
     set("download_count", json!(counts.0));
     set("recent_download_count", json!(counts.1));
-    set("link", json!(download_link(package, base, proof)));
+    set(
+        "link",
+        json!(download_link(package, base, &proofs.download)),
+    );
     set("size", json!(spk.size));
     set("md5", json!(spk.md5));
     set("thumbnail", json!(icons));
@@ -160,7 +164,9 @@ mod tests {
             unique: None,
             beta: true,
         };
-        let value = render(&package, &device, "https://p.example.com", "", (7, 2));
+        let shown =
+            |proofs: &Proofs| render(&package, &device, "https://p.example.com", proofs, (7, 2));
+        let value = shown(&Proofs::default());
         assert_eq!(value["download_count"], 7);
         assert_eq!(value["recent_download_count"], 2);
         assert_eq!(value["dname"], "Vorführung");
@@ -183,5 +189,16 @@ mod tests {
         assert_eq!(value["md5"].as_str().unwrap().len(), 32);
         let bytes = std::fs::read(&path).unwrap();
         assert_eq!(value["size"], bytes.len());
+        let private = shown(&Proofs {
+            download: "?d".into(),
+            icon: "?i".into(),
+        });
+        assert!(private["link"].as_str().unwrap().ends_with(".spk?d"));
+        for name in ["thumbnail", "thumbnail_retina"] {
+            let icons = private[name].as_array().unwrap();
+            assert_eq!(icons.len(), 2);
+            let mut icons = icons.iter().map(|icon| icon.as_str().unwrap());
+            assert!(icons.all(|icon| icon.ends_with(".png?i")), "{private}");
+        }
     }
 }

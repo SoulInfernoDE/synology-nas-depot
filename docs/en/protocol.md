@@ -73,6 +73,13 @@ Measured on DSM 7.4.1 through the interfaces Package Center itself uses.
 - **Lists are kept** in `/run/synopkg/pkglist` and used again, with the links in them,
   unless a new one is asked for: still after 12 minutes, not any more after 31. Links
   therefore have to work for some time, also after the server was restarted.
+- **Icons** are not loaded by Package Center itself. It asks
+  `SYNO.Core.Package.Thumb.Server` `get` on the NAS with name, version and link, and DSM
+  fetches the picture only if the link equals the one in the list it has stored. Else it
+  answers with a shopping bag of its own, without asking the server. This goes for
+  packages that are not installed and for installed ones with an update. Links of icons
+  therefore have to stay the same from one list to the next. DSM keeps pictures by name
+  and version.
 - **A link that does not work** ends the installation with the error 4501. Package
   Center on the NAS itself asks, for example, `http://127.0.0.1:5080/`, and at home a
   name from the internet often does not resolve. Links therefore lead back the way the
