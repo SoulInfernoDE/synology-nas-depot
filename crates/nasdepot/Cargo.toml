@@ -28,9 +28,9 @@ hmac = "0.13.0"
 http-body-util = "0.1"
 httpdate = "1.0.3"
 hyper = { version = "1.13.0", features = ["server", "client", "http1"] }
-hyper-util = { version = "0.1.21", default-features = false, features = ["tokio", "service"] }
+hyper-util = { version = "0.1.22", default-features = false, features = ["tokio", "service"] }
 ipnet = { version = "2.12.2", features = ["serde"] }
-rmcp = { version = "3.12.0", default-features = false, features = ["server"], optional = true }
+rmcp = { version = "3.15.0", default-features = false, features = ["server"], optional = true }
 serde = { version = "1.0.230", features = ["derive"] }
 serde_json = "1.0.157"
 serde_urlencoded = "0.7.1"
@@ -46,7 +46,7 @@ unic-langid = "0.9.6"
 
 # Examines attestations, without network and with aws-lc-rs as the only crypto library.
 [target.'cfg(unix)'.dependencies.sigstore-verify]
-version = "0.17.0"
+version = "0.18.0"
 default-features = false
 
 [target.'cfg(unix)'.dependencies.aws-lc-rs]

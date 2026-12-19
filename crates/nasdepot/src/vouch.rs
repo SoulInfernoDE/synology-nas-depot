@@ -113,7 +113,7 @@ impl CryptoProvider for AwsLc {
         };
         UnparsedPublicKey::new(algorithm, key)
             .verify(data, given)
-            .map_err(|_| CryptoError::Verification(scheme.name().to_owned()))
+            .map_err(|_| CryptoError::SignatureInvalid { scheme })
     }
 
     /// Statements about a file are signed as they are, never as a digest alone.
